@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="dv" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="MV_Faseyha.otf?v=138" as="font" type="font/otf" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ދިވެހި މަސްވެރިކަން — މަސްވެރިންގެ ޗާޓް</title>
+<meta name="description" id="metaDesc" content="ދިވެހިރާއްޖޭގެ މަސްވެރިކަމުގެ ތަންތަން، ވަދު ކަނޑުފަތި އަދި ކަނޑު މަސް ކަނޑުފަތި (FAD). މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ.">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+/* v1.4.38: revert to kodi-provided MV Faseyha, as fixed in v1.4.30. Regular-only: unicode-range forces Thaana to Faseyha, Latin/digits stay system, no synthetic bold/italic. Layout unchanged. */
+@font-face{font-family:'MV Faseyha';src:url('MV_Faseyha.otf?v=138') format('opentype');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+200C-200F}
+*{font-synthesis:none!important}
+body.dv,body.dv *,[lang=dv],[lang=dv] *{font-style:normal!important}
+*{box-sizing:border-box}
+body{margin:0;font-family:'MV Faseyha',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#0b2a44;color:#eaf6f5}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(180deg,#123c5e,#0b2a44);border-bottom:3px double #d4a017}
+header h1{font-size:clamp(20px,3.4vw,30px);margin:0;line-height:1.5}
+header .sub{color:#b8d6d2;font-size:15px;line-height:1.6}
+header a.back{margin-inline-start:auto;background:#d4a017;color:#122;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:99px}
+header button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:8px 16px;font:inherit;cursor:pointer}
+header button.active{background:#fff;color:#122}
+.warn{background:#7f1d1d;color:#fff;text-align:center;font-weight:700;padding:9px 14px;line-height:1.7;font-size:16px}
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 150px)}
+aside{padding:14px;background:#0e3352;border-inline-end:1px solid rgba(255,255,255,.15);overflow:auto;max-height:calc(100vh - 150px)}
+aside h2{font-size:18px;margin:14px 0 8px;line-height:1.6}
+aside label{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid rgba(255,255,255,.16);border-radius:12px;margin:7px 0;cursor:pointer;line-height:1.6;background:rgba(255,255,255,.05)}
+.sym{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;font-size:17px}
+.legend-note,.src{font-size:13.5px;color:#c7dedb;line-height:1.75}
+.src a{color:#facc15}
+#list{list-style:none;margin:0;padding:0}
+#list li{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;line-height:1.6}
+#list li:hover{background:rgba(255,255,255,.08)}
+#list .coord{direction:ltr;unicode-bidi:isolate;color:#b8d6d2;font-size:13px}
+.chart-wrap{padding:12px;background:repeating-linear-gradient(0deg,#0b2a44 0 24px,#0c2f4b 24px 25px)}
+.chart-frame{border:3px double #d4a017;outline:1px solid rgba(255,255,255,.35);outline-offset:5px;border-radius:4px;overflow:hidden;background:#dcebf2}
+#map{height:calc(100vh - 190px);min-height:520px;width:100%;background:#dcebf2}
+.leaflet-container{font-family:'MV Faseyha',system-ui,sans-serif}
+.buoy-icon{background:transparent;border:0}
+.buoy{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #102a43;box-shadow:0 1px 5px rgba(0,0,0,.45);font-size:16px;line-height:1}
+.buoy.tuna{background:#f97316;color:#fff;border-radius:6px;transform:rotate(45deg)}
+.buoy.tuna span{transform:rotate(-45deg)}
+.buoy.sport{background:#facc15;color:#422006}
+.buoy.shore{background:#14b8a6;color:#042f2e}
+.buoy.boat{background:#38bdf8;color:#082f49}
+.buoy.harbour{background:#123c5e;color:#facc15;border-color:#facc15;width:24px;height:24px;font-size:13px}
+.hcluster{display:grid;place-items:center;border-radius:50%;background:rgba(18,60,94,.92);color:#facc15;border:2px solid #facc15;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#harbourFilter{width:100%;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;margin:4px 0}
+#startHarbour{width:100%;padding:10px;border-radius:12px;border:2px solid #d4a017;background:#123c5e;color:#fff;font:inherit;font-size:16px;margin:4px 0}
+.travel .sel{background:#fef3c7;border:1px solid #d4a017;border-radius:10px;padding:7px 9px}
+.setstart{margin-top:8px;background:#d4a017;color:#122;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.speeds{display:grid;gap:7px}.speeds label{margin:0}.speeds input[type=number]{width:64px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:inherit;direction:ltr;text-align:center}
+.travel{margin-top:8px;border-top:1px solid #cbd5e1;padding-top:7px}.travel .row{margin:6px 0;line-height:1.55}.travel .times{color:#334155;font-size:14px}
+.grat-label{background:rgba(255,255,255,.82);border:1px solid #7aa7bd;color:#123c5e;font-size:11px;padding:1px 5px;border-radius:3px;direction:ltr;white-space:nowrap}
+.compass{background:rgba(255,255,255,.88);border:2px solid #123c5e;border-radius:50%;width:92px;height:92px;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.chart-title{background:rgba(255,255,255,.9);border:2px double #123c5e;color:#123c5e;padding:8px 12px;text-align:center;line-height:1.5;max-width:280px}
+.chart-title b{font-size:17px;letter-spacing:.04em}
+.chart-title small{display:block;font-size:11.5px}
+.leaflet-control-scale-line{background:rgba(255,255,255,.85);color:#123c5e;border-color:#123c5e;font-weight:700}
+.leaflet-popup-content{font-size:15px;line-height:1.7;min-width:190px}
+.leaflet-popup-content .coord{direction:ltr;unicode-bidi:isolate}
+footer{padding:12px 16px;color:#b8d6d2;line-height:1.8;font-size:14px;border-top:1px solid rgba(255,255,255,.15)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{max-height:none;order:2}#map{height:68vh;min-height:460px}.chart-wrap{order:1}}
+
+/* Mobile + desktop friendly: Maldives-only chart, big touch targets */
+#map{touch-action:none}
+.leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;font-size:22px!important}
+.leaflet-popup-content{max-width:min(320px,calc(100vw - 84px))}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-close-button{width:36px!important;height:36px!important;font-size:24px!important;line-height:36px!important}
+@media(max-width:820px){
+ header{gap:8px;padding:10px 12px}header h1{font-size:21px}header .sub{font-size:13px;width:100%}
+ header button,header a.back{padding:10px 14px;min-height:44px}
+ .warn{font-size:14px;padding:8px 10px;line-height:1.55}
+ .chart-wrap{padding:6px}#map{height:72dvh;min-height:480px}
+ .compass{width:62px;height:62px}.compass svg{width:56px;height:56px}
+ .chart-title{max-width:190px;padding:5px 8px}.chart-title b{font-size:13px}.chart-title small{font-size:10px}
+ .leaflet-popup-content{font-size:14px;line-height:1.55;min-width:0;margin:12px 14px}
+ aside{padding:12px}aside label{min-height:48px}
+ #harbourFilter,#startHarbour{font-size:16px;min-height:48px}
+ #list li{padding:12px 10px}.setstart{min-height:44px;padding:10px 16px}
+ .speeds input[type=number]{min-height:44px;width:72px}
+}
+@media(min-width:821px){#map{min-height:560px}.leaflet-popup-content{font-size:15px}}
+
+/* v1.4.61 declutter redesign: calm lagoon-ledger to match main web.
+   Default view = tuna FADs + sport FADs + harbours only; night/boat/
+   sea-marks off until ticked. Legend, speeds, spot list and sources
+   fold away. NOT FOR NAVIGATION strip, FADs, PDFs, zoom limits kept. */
+html{scrollbar-gutter:stable}
+body{background:#0a3049;color:#f4efe2;font-size:17px;line-height:1.65}
+header{background:none;border-bottom:1px solid rgba(244,239,226,.16);padding:16px 20px}
+header .sub{color:#c3d4cf}
+header a.back{background:#e3b341;color:#1c1607;min-height:48px;display:inline-flex;align-items:center}
+header button{min-height:48px;padding:10px 18px}
+.warn{padding:13px 16px}
+.layout{grid-template-columns:340px 1fr}
+aside{background:rgba(7,32,42,.55);border-inline-end:1px solid rgba(244,239,226,.16);padding:20px}
+aside h2{font-size:20px;margin:6px 0 12px}
+aside label{border:0;border-bottom:1px solid rgba(244,239,226,.12);border-radius:0;background:none;padding:13px 6px;margin:0;min-height:56px;font-size:16.5px}
+aside label input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+.fold{border-bottom:1px solid rgba(244,239,226,.12);padding:6px 0}
+.fold summary{cursor:pointer;font-size:19px;line-height:1.6;padding:12px 2px;min-height:52px;list-style-position:outside}
+.fold summary:hover{color:#e3b341}
+.legend-note,.src{font-size:15px;color:#c3d4cf;line-height:1.9}
+#list li{padding:13px 6px;border-bottom:1px solid rgba(244,239,226,.1)}
+.chart-wrap{background:none;padding:16px}
+.chart-frame{border:1px solid rgba(244,239,226,.25);outline:none;border-radius:18px}
+.compass{width:72px;height:72px;opacity:.92}
+.compass svg{width:66px;height:66px}
+.chart-title{max-width:230px;border:1px solid #123c5e;border-radius:12px;opacity:.94}
+#harbourFilter,#startHarbour{min-height:52px;font-size:16px;border-radius:14px}
+.fadpdf{padding:22px 14px!important}
+.fadpdf a{min-height:52px;border-radius:99px!important;padding:14px 22px!important}
+footer{color:#c3d4cf;border-top:1px solid rgba(244,239,226,.16);padding:20px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{padding:16px}.chart-wrap{padding:8px}header{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">🗺 މަސްވެރިންގެ ޗާޓް</h1>
+    <div class="sub" id="subtitle">ދިވެހިރާއްޖެ — މަސްވެރިކަމުގެ ތަންތަން، ވަދު ކަނޑުފަތި، ކަނޑު މަސް ކަނޑުފަތި</div>
+  </div>
+  <button id="btnDV" class="active" type="button">ދިވެހި</button>
+  <button id="btnEN" type="button">English</button>
+  <a class="back" href="index.html" id="fishLink">🎣 މަސްވެރިކަން</a>
+  
+</header>
+<div class="warn" id="warn">⚠️ މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ. ތަން ބައެއް ހަމަ ތަނެއް ނޫން — ދަތުރުގެ ކުރިން މިހާރުގެ FAD ލިސްޓާއި ރަސްމީ ޗާޓު ބައްލަވާ.</div>
+
+<div class="layout">
+<aside>
+  <h2 id="startHead">⚓ ދަތުރު ފަށާ ބަނދަރު</h2>
+  <input id="harbourFilter" type="search" placeholder="🔎 ރަށް / ބަނދަރު ހޯދާ…" aria-label="ބަނދަރު ހޯދާ">
+  <select id="startHarbour" aria-label="ދަތުރު ފަށާ ބަނދަރު"></select>
+  <p class="legend-note" id="startNote"></p>
+
+  <h2 id="layersHead">ދައްކާ އެއްޗެތި</h2>
+  <label><input type="checkbox" data-layer="tuna" checked><span class="sym">🐟</span><span data-t="tuna">ކަނޑު މަސް ކަނޑުފަތި · FAD</span></label>
+  <label><input type="checkbox" data-layer="sport" checked><span class="sym">🎣</span><span data-t="sport">ވަދު ކަނޑުފަތި · FAD</span></label>
+  <label><input type="checkbox" data-layer="shore"><span class="sym">🌙</span><span data-t="shore">ރޭގަނޑު މަސްވެރިކަން (އާންމު)</span></label>
+  <label><input type="checkbox" data-layer="boat"><span class="sym">🚤</span><span data-t="boat">ބޯޓުން މަސްވެރިކަން / ފަރު އައްސޭރި (އާންމު)</span></label>
+  <label><input type="checkbox" data-layer="sea"><span class="sym">⚓</span><span data-t="sea">ކަނޑުގެ ނިޝާންތައް (OpenSeaMap)</span></label>
+  <label><input type="checkbox" data-layer="harbour" checked><span class="sym">⚓</span><span data-t="harbour">ބަނދަރުތައް (ހުރިހާ އާބާދީ ރަށްތައް)</span></label>
+
+  <details class="fold"><summary id="legendHead">ނިޝާންތަކުގެ މާނަ</summary>
+  <p class="legend-note" id="legendNote">
+    🐟 <span data-t="legTuna">ނާރިންޖު ކުލައިގެ މަސް ނިޝާން = ކަނޑު މަސް ކަނޑުފަތި، FAD (ދޮށީ ކަނޑުފަތި)</span><br>
+    🎣 <span data-t="legSport">ރީދޫ ކުލައިގެ މަސްވެރިކަމުގެ ދަނޑި ނިޝާން = ވަދު ކަނޑުފަތި، FAD</span><br>
+    🌙 <span data-t="legShore">ފެހިނޫ ހަނދު ނިޝާން = ރޭގަނޑު މަސްވެރިކަމަށް އާންމުކޮށް ދައްކާ ސަރަހައްދު (ކަނޑުގައި)</span><br>
+    🚤 <span data-t="legBoat">ނޫ ނިޝާން = ބޯޓުން މަސްވެރިކަމަށް / ފަރު އައްސޭރިއަށް އާންމުކޮށް ދައްކާ ސަރަހައްދު</span><br>
+    ⚓ <span data-t="legHarbour">ގަދަ ނޫ ނަގިލި ނިޝާން = އާބާދީ ރަށެއްގެ ބަނދަރު (189 ރަށާއި Gan އާއެކު). ނިޝާނުގައި ދައްކަނީ ރަށުގެ މެދު، ހަމަ ބަނދަރު ނޫން. ނިޝާން ގިނަ ތަނެއްގައި އެއްކޮށް ދައްކާއިރު އަދަދު ދައްކާނެ — ބޮޑުކުރުމަށް ފިއްތާލާ. މަތީން ދަތުރު ފަށާ ބަނދަރު ހޮވާ (ރަށް ހޯދައިގެން ނުވަތަ އަތޮޅުން ބަލައިގެން)، ނުވަތަ ބަނދަރު ނިޝާނަކަށް ފިއްތާލާ. ދެން ތަނަކަށް ފިއްތާލުމުން، ތިޔަ ބަނދަރުން އެތަނަށް ދާން ނަގާނެ ގަޑި ދައްކާނެ.</span><br>
+    <span data-t="legApprox">“އަންދާޒު” ކިޔަނީ ހަމަ ތަނެއް ނޫން ކަމަށް. ތަން ނެގިފައިވަނީ ދުރުމިނާއި ދިމާލު ބަލައިގެން، ނުވަތަ އާންމު ސަރަހައްދެއް ކަމުގައި. އެތަނުގައި މަސް ހުންނާނެކަމުގެ ޔަގީންކަމެއް ނެތް.</span>
+  </p></details>
+
+  <details class="fold"><summary id="speedHead">ބޯޓު ހިނގާ އަވަސްކަން (އަންދާޒު، ބަދަލުކުރެވޭނެ)</summary>
+  <div class="speeds">
+    <label><span class="sym">🐢</span><span id="spSlowLbl">މަޑު ބޯޓު · kn</span><input type="number" id="spSlow" value="5" min="1" max="60" step="0.5"></label>
+    <label><span class="sym">⛵</span><span id="spDhoniLbl">މަސްވެރި ދޯނި · kn</span><input type="number" id="spDhoni" value="8" min="1" max="60" step="0.5"></label>
+    <label><span class="sym">🚤</span><span id="spSpeedLbl">ސްޕީޑްބޯޓު · kn</span><input type="number" id="spSpeed" value="25" min="1" max="60" step="0.5"></label>
+  </div>
+  <p class="legend-note" id="speedNote">ތަނަކަށް ފިއްތާލުމުން ދައްކާ ގަޑި ހިސާބުކޮށްފައިވަނީ މި އަވަސްކަންތަކުން، ސީދާ ދުރުމިނަށް. ކަނޑުގެ ހާލަތާއި ވައި އަދި އޮއިވަރު ބަދަލުވުމުން ހަގީގަތުގައި ނަގާނެ ވަގުތު ބަދަލުވާނެ. މިއީ އަންދާޒެއް އެކަނި.</p>
+
+  </details>
+
+  <details class="fold"><summary id="listHead">ތަންތަން</summary>
+  <ul id="list"></ul>
+
+  </details>
+
+  <details class="fold"><summary id="srcHead">މަޢުލޫމާތު ނެގިފައިވާ ތަންތަން</summary>
+  <p class="src" id="srcBody"></p></details>
+</aside>
+
+<div class="chart-wrap">
+  <div class="chart-frame"><div id="map" aria-label="ދިވެހިރާއްޖޭގެ މަސްވެރިންގެ ޗާޓް"></div></div>
+</div>
+</div>
+
+
+<div class="fadpdf" style="clear:both;text-align:center;padding:14px 10px">
+  <b id="pdfHead">📄 FAD ލިސްޓުތަކުގެ އަސްލު (PDF, 4/11/2026)</b><br>
+  <a href="maskadhu-fad-4nov2026.pdf" download style="display:inline-block;margin:8px 6px 0;padding:10px 16px;border-radius:10px;background:#f97316;color:#fff;font-weight:bold;text-decoration:none" id="pdfTuna">⬇ ކަނޑު މަސް FAD ލިސްޓު — މަސްކަދު (PDF)</a>
+  <a href="vadhukadhu-fad-4nov2026.pdf" download style="display:inline-block;margin:8px 6px 0;padding:10px 16px;border-radius:10px;background:#eab308;color:#111;font-weight:bold;text-decoration:none" id="pdfSport">⬇ ވަދު FAD ލިސްޓު — ވަދުކަދު (PDF)</a>
+  <div style="font-size:13px;margin-top:6px" id="pdfNote">PDF ތަކުގައި ނޫ ކުލައިން ދައްކާފައިވާ ސަފުތަކުގައި ހުރީ ގެއްލިފައިވާ / ކޭބަލް ކެނޑިފައިވާ FAD ތައް. އެ FAD ތައް މި ޗާޓުގައި ނުދައްކާ.</div>
+</div>
+<footer id="foot">ދިވެހި މަސްވެރިކަން — މަސްވެރިންގެ ޗާޓް. މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ. MMS / NDMA އިންޒާރުތަކަށް އަހައި، ރަސްމީ ޗާޓުތައް ބޭނުންކުރާ.</footer>
+
+<script src="leaflet/leaflet.js"></script>
+<script>
+"use strict";
+/* Language purity: EN mode shows no Thaana, DV mode no English except
+   numbers/units/times, proper names (islands, MMS/NDMA, FAD, WGS 84,
+   Leaflet/Esri/OpenSeaMap credits) and the EN/DV toggle itself.
+   Stored preference key matches the main site (df-lang, default dv). */
+let LANG="dv";try{LANG=localStorage.getItem("df-lang")==="en"?"en":"dv";}catch(e){}
+const STR={
+en:{dir:"ltr",docTitle:"Dhivehi Fishing — Chart",
+ metaDesc:"Maldives fishing spots, sports-fishing buoys and tuna FAD buoys. Not for navigation.",
+ title:"🗺 Fishing Map",sub:"Maldives — fishing spots, sports-fishing buoys, tuna FAD buoys",
+ warn:"⚠️ NOT FOR NAVIGATION. Some positions are approximate — check the current FAD list and official charts.",
+ back:"← Dhivehi Fishing",fishLink:"🎣 Fishing",startHead:"⚓ Start harbour",
+ searchPh:"🔎 Search island / harbour…",searchAria:"Search harbour",startAria:"Start harbour",
+ startNoteSel:"Start harbour: {name} — now click any spot/buoy for hours from here (any distance).",
+ layersHead:"Layers",tuna:"Tuna FAD buoys",sport:"Sports-fishing buoys",
+ shore:"Night fishing spots (general)",boat:"Boat / reef-edge spots (general)",
+ sea:"Sea marks (OpenSeaMap)",harbour:"Harbours (all inhabited islands)",
+ legendHead:"Legend",
+ legTuna:"Orange diamond + fish = tuna FAD (Dhoshi Kandhufathi)",
+ legSport:"Yellow + fishing rod = sports FAD (Vadhu Kandhufathi)",
+ legShore:"Teal moon = general night fishing area (on sea)",
+ legBoat:"Blue = general boat / reef-edge area",
+ legHarbour:"Navy anchor = inhabited-island harbour (189 islands + Gan, island-centre approx.) — clusters show counts, tap to zoom in. Pick a start harbour above (search + list by atoll) or click a harbour, then click a spot for hours from your harbour",
+ legApprox:"“approx.” = position worked out from reported distance/bearing, or a general area — not exact, not a guarantee of fish.",
+ speedHead:"Travel speeds (approx, editable)",spSlowLbl:"Slow boat · kn",
+ spDhoniLbl:"Fishing dhoni · kn",spSpeedLbl:"Speedboat (outboard) · kn",
+ speedNote:"Hours in spot popups use these speeds, straight-line distance. Sea, wind and current change real time — approx only.",
+ listHead:"Places",srcHead:"Sources",
+ srcHtml:'FAD coordinates: Ministry-style FAD lists dated 4 Nov 2026 (tuna “maskadhu” + sport “vadhukadhu”, supplied 14 Dec 2026) — 62 tuna + 40 sport FADs plotted at the printed coordinates; blue-highlighted lost/cable-cut FADs (4 tuna + 19 sport) are excluded. Current lists: <a href="https://www.fisheries.gov.mv/fad" target="_blank" rel="noopener">fisheries.gov.mv/fad</a>. Buoys break loose and are replaced — check the ministry list before a trip.<br>Night fishing/boat spots: general atoll areas only, approx.<br>Harbours: all 189 inhabited islands (+ Gan airport-island port), island-centre coordinates approx. from the <a href="https://mv-islands.vercel.app/downloads" target="_blank" rel="noopener">Maldives Island Registry</a> (consolidated OneMap/census sources, snapshot 2026-06-11) — centre of island, not the harbour entrance. Travel hours: straight-line distance at the editable speeds above (slow boat / fishing dhoni / speedboat), approx only.<br>Base chart: Esri Ocean. Sea marks: OpenSeaMap.',
+ pdfHead:"📄 Original FAD lists (PDF, 4 Nov 2026)",
+ pdfTuna:"⬇ Tuna FAD list — maskadhu (PDF)",pdfSport:"⬇ Sport FAD list — vadhukadhu (PDF)",
+ pdfNote:"Blue-highlighted rows in the PDFs are lost/cable-cut and are not plotted on this chart.",
+ foot:"Dhivehi Fishing — chart. Not for navigation. Follow MMS / NDMA warnings and official charts.",
+ mapAria:"Maldives fishing chart",chartTitle:"MALDIVES FISHING CHART",
+ chartSub:"WGS 84 · Harbours + spots approx.",chartWarn:"NOT FOR NAVIGATION",
+ compassAria:"Compass, north up",compass:["N","S","E","W"],zoomIn:"Zoom in",zoomOut:"Zoom out",
+ noMatch:"No island matches — clear search",nearest:"nearest",
+ nightSuffix:" — night fishing (general area)",boatSuffix:" — boat / reef edge (general area)",
+ tunaNote:"Tuna FAD buoy (Mas Kandhufathi). Ministry FAD list 4 Nov 2026 (entry date {date}); lost/blue-listed FADs are not shown. Buoys break loose — check the current ministry list before a trip.",
+ sportNote:"Sports-fishing buoy (Vadhu Kandhufathi, yellow). Ministry FAD list 4 Nov 2026 (entry date {date}); lost/blue-listed FADs are not shown. Buoys break loose — check the current ministry list before a trip.",
+ shoreNote:"approx. general night fishing area on sea. Not a guaranteed spot.",
+ boatNote:"approx. general reef-edge / channel area for boats. Not a guaranteed spot.",
+ harbourNote:"Inhabited-island harbour (island centre, approx.). Set it as your start harbour, then click any spot/buoy — even far away — for distance + hours from here.",
+ setStartBtn:"⚓ Set as my start harbour",
+ fromStart:"⚓ From your start harbour (approx)",
+ travelFoot:"Straight-line, speeds editable in the side panel. Sea/wind/current change real time. Change start harbour in the side panel or click a ⚓ harbour.",
+ slowWord:"slow",dhoniWord:"dhoni",speedboatWord:"speedboat",hourWord:"h",minWord:"min"},
+dv:{dir:"rtl",docTitle:"ދިވެހި މަސްވެރިކަން — މަސްވެރިންގެ ޗާޓް",
+ metaDesc:"ދިވެހިރާއްޖޭގެ މަސްވެރިކަމުގެ ތަންތަން، ވަދު ކަނޑުފަތި އަދި ކަނޑު މަސް ކަނޑުފަތި (FAD). މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ.",
+ title:"🗺 މަސްވެރިންގެ ޗާޓް",sub:"ދިވެހިރާއްޖެ — މަސްވެރިކަމުގެ ތަންތަން، ވަދު ކަނޑުފަތި، ކަނޑު މަސް ކަނޑުފަތި",
+ warn:"⚠️ މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ. ތަން ބައެއް ހަމަ ތަނެއް ނޫން — ދަތުރުގެ ކުރިން މިހާރުގެ FAD ލިސްޓާއި ރަސްމީ ޗާޓު ބައްލަވާ.",
+ back:"← ދިވެހި މަސްވެރިކަން",fishLink:"🎣 މަސްވެރިކަން",startHead:"⚓ ދަތުރު ފަށާ ބަނދަރު",
+ searchPh:"🔎 ރަށް / ބަނދަރު ހޯދާ…",searchAria:"ބަނދަރު ހޯދާ",startAria:"ދަތުރު ފަށާ ބަނދަރު",
+ startNoteSel:"ދަތުރު ފަށާ ބަނދަރު: {name} — ދެން ކޮންމެ ތަނަކަށް / ކަނޑުފަތިއަކަށް ފިއްތާލާ. މި ބަނދަރުން އެތަނަށް ދާން ނަގާނެ ގަޑި ދައްކާނެ، ދުރުމިން ކިހާ ވިޔަސް.",
+ layersHead:"ދައްކާ އެއްޗެތި",tuna:"ކަނޑު މަސް ކަނޑުފަތި · FAD",sport:"ވަދު ކަނޑުފަތި · FAD",
+ shore:"ރޭގަނޑު މަސްވެރިކަން (އާންމު)",boat:"ބޯޓުން މަސްވެރިކަން / ފަރު އައްސޭރި (އާންމު)",
+ sea:"ކަނޑުގެ ނިޝާންތައް (OpenSeaMap)",harbour:"ބަނދަރުތައް (ހުރިހާ އާބާދީ ރަށްތައް)",
+ legendHead:"ނިޝާންތަކުގެ މާނަ",
+ legTuna:"ނާރިންޖު ކުލައިގެ މަސް ނިޝާން = ކަނޑު މަސް ކަނޑުފަތި، FAD (ދޮށީ ކަނޑުފަތި)",
+ legSport:"ރީދޫ ކުލައިގެ މަސްވެރިކަމުގެ ދަނޑި ނިޝާން = ވަދު ކަނޑުފަތި، FAD",
+ legShore:"ފެހިނޫ ހަނދު ނިޝާން = ރޭގަނޑު މަސްވެރިކަމަށް އާންމުކޮށް ދައްކާ ސަރަހައްދު (ކަނޑުގައި)",
+ legBoat:"ނޫ ނިޝާން = ބޯޓުން މަސްވެރިކަމަށް / ފަރު އައްސޭރިއަށް އާންމުކޮށް ދައްކާ ސަރަހައްދު",
+ legHarbour:"ގަދަ ނޫ ނަގިލި ނިޝާން = އާބާދީ ރަށެއްގެ ބަނދަރު (189 ރަށާއި Gan އާއެކު). ނިޝާނުގައި ދައްކަނީ ރަށުގެ މެދު، ހަމަ ބަނދަރު ނޫން. ނިޝާން ގިނަ ތަނެއްގައި އެއްކޮށް ދައްކާއިރު އަދަދު ދައްކާނެ — ބޮޑުކުރުމަށް ފިއްތާލާ. މަތީން ދަތުރު ފަށާ ބަނދަރު ހޮވާ (ރަށް ހޯދައިގެން ނުވަތަ އަތޮޅުން ބަލައިގެން)، ނުވަތަ ބަނދަރު ނިޝާނަކަށް ފިއްތާލާ. ދެން ތަނަކަށް ފިއްތާލުމުން، ތިޔަ ބަނދަރުން އެތަނަށް ދާން ނަގާނެ ގަޑި ދައްކާނެ.",
+ legApprox:"“އަންދާޒު” ކިޔަނީ ހަމަ ތަނެއް ނޫން ކަމަށް. ތަން ނެގިފައިވަނީ ދުރުމިނާއި ދިމާލު ބަލައިގެން، ނުވަތަ އާންމު ސަރަހައްދެއް ކަމުގައި. އެތަނުގައި މަސް ހުންނާނެކަމުގެ ޔަގީންކަމެއް ނެތް.",
+ speedHead:"ބޯޓު ހިނގާ އަވަސްކަން (އަންދާޒު، ބަދަލުކުރެވޭނެ)",spSlowLbl:"މަޑު ބޯޓު · kn",
+ spDhoniLbl:"މަސްވެރި ދޯނި · kn",spSpeedLbl:"ސްޕީޑްބޯޓު · kn",
+ speedNote:"ތަނަކަށް ފިއްތާލުމުން ދައްކާ ގަޑި ހިސާބުކޮށްފައިވަނީ މި އަވަސްކަންތަކުން، ސީދާ ދުރުމިނަށް. ކަނޑުގެ ހާލަތާއި ވައި އަދި އޮއިވަރު ބަދަލުވުމުން ހަގީގަތުގައި ނަގާނެ ވަގުތު ބަދަލުވާނެ. މިއީ އަންދާޒެއް އެކަނި.",
+ listHead:"ތަންތަން",srcHead:"މަޢުލޫމާތު ނެގިފައިވާ ތަންތަން",
+ srcHtml:'FAD ތަކުގެ ތަންތަން ނެގިފައިވަނީ 4/11/2026 ތާރީޚުގެ، ވުޒާރާގެ ލިސްޓު ފަދަ FAD ލިސްޓުތަކުން (ކަނޑު މަސް “މަސްކަދު” އާއި ވަދު “ވަދުކަދު”، 14/12/2026 ގައި ލިބިފައިވާ). ކަނޑު މަސް FAD 62 އާއި ވަދު FAD 40، ލިސްޓުގައި ލިޔެވިފައިވާ ތަންތަކުގައި ދައްކާފައި ހުރެ. ނޫ ކުލައިން ދައްކާފައިވާ، ގެއްލިފައިވާ / ކޭބަލް ކެނޑިފައިވާ FAD ތައް (ކަނޑު މަސް 4 އާއި ވަދު 19) މި ޗާޓުގައި ނުދައްކާ. މިހާރުގެ ލިސްޓުތައް: <a href="https://www.fisheries.gov.mv/fad" target="_blank" rel="noopener">fisheries.gov.mv/fad</a>. ކަނޑުފަތި ކަނޑައިގެން ގޮސް، އަލުން އަޅާ — ދަތުރުގެ ކުރިން ވުޒާރާގެ މިހާރުގެ ލިސްޓު ބައްލަވާ.<br>ރޭގަނޑު މަސްވެރިކަމުގެ އަދި ބޯޓުގެ ތަންތަން: އަތޮޅުތަކުގެ އާންމު ސަރަހައްދުތައް އެކަނި، އަންދާޒަކަށް ދައްކާފައި.<br>ބަނދަރުތައް: ހުރިހާ 189 އާބާދީ ރަށްތައް (+ Gan އެއަރޕޯޓު ހުރި ރަށުގެ ބަނދަރު). ރަށުގެ މެދު އަންދާޒަކަށް ނެގިފައިވަނީ <a href="https://mv-islands.vercel.app/downloads" target="_blank" rel="noopener">Maldives Island Registry</a> އިން (OneMap އާއި މީހުން ގުނާ ރިޕޯޓުތަކުގެ މަޢުލޫމާތު އެއްކޮށްފައި، 2026-06-11 ގައި ނެގިފައިވާ ކޮޕީ). މިއީ ރަށުގެ މެދު، ބަނދަރަށް ވަންނަ މަގު ނޫން. ދާން ނަގާނެ ގަޑި: މަތީގައި ބަދަލުކުރެވޭ އަވަސްކަންތަކުން (މަޑު ބޯޓު / މަސްވެރި ދޯނި / ސްޕީޑްބޯޓު)، ސީދާ ދުރުމިނަށް ހިސާބުކޮށްފައި. މިއީ އަންދާޒެއް އެކަނި.<br>މެޕުގެ މައި ބައި: Esri Ocean. ކަނޑުގެ ނިޝާންތައް: OpenSeaMap.',
+ pdfHead:"📄 FAD ލިސްޓުތަކުގެ އަސްލު (PDF, 4/11/2026)",
+ pdfTuna:"⬇ ކަނޑު މަސް FAD ލިސްޓު — މަސްކަދު (PDF)",pdfSport:"⬇ ވަދު FAD ލިސްޓު — ވަދުކަދު (PDF)",
+ pdfNote:"PDF ތަކުގައި ނޫ ކުލައިން ދައްކާފައިވާ ސަފުތަކުގައި ހުރީ ގެއްލިފައިވާ / ކޭބަލް ކެނޑިފައިވާ FAD ތައް. އެ FAD ތައް މި ޗާޓުގައި ނުދައްކާ.",
+ foot:"ދިވެހި މަސްވެރިކަން — މަސްވެރިންގެ ޗާޓް. މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ. MMS / NDMA އިންޒާރުތަކަށް އަހައި، ރަސްމީ ޗާޓުތައް ބޭނުންކުރާ.",
+ mapAria:"ދިވެހިރާއްޖޭގެ މަސްވެރިންގެ ޗާޓް",chartTitle:"ދިވެހިރާއްޖޭގެ މަސްވެރިންގެ ޗާޓް",
+ chartSub:"WGS 84 · ބަނދަރުތަކާއި ތަންތަން އަންދާޒަކަށް ދައްކާފައި",chartWarn:"މަގު ބެލުމަށް ބޭނުން ނުކުރޭ",
+ compassAria:"ކޮމްޕަސް، އުތުރު މަތީގައި",compass:["އުތުރު","ދެކުނު","އިރުމަތި","ހުޅަނގު"],zoomIn:"ބޮޑުކުރޭ",zoomOut:"ކުޑަކުރޭ",
+ noMatch:"އެ ނަމުގެ ރަށެއް ނުފެނުނު — ހޯދުން ފޮހެލާ",nearest:"އެންމެ ކައިރި ރަށް",
+ nightSuffix:" — ރޭގަނޑު މަސްވެރިކަން (އާންމު ސަރަހައްދު)",boatSuffix:" — ބޯޓުން މަސްވެރިކަން / ފަރު އައްސޭރި (އާންމު ސަރަހައްދު)",
+ tunaNote:"ކަނޑު މަސް ކަނޑުފަތި (FAD). ވުޒާރާގެ FAD ލިސްޓު 4/11/2026 (ލިސްޓުގައި ލިޔެވިފައިވާ ތާރީޚު {date}). ގެއްލިފައިވާ / ނޫ ކުލައިން ދައްކާފައިވާ FAD ތައް ނުދައްކާ. ކަނޑުފަތި ކަނޑައިގެން ގޮސްދާނެ — ދަތުރުގެ ކުރިން ވުޒާރާގެ މިހާރުގެ ލިސްޓު ބައްލަވާ.",
+ sportNote:"ވަދު މަސްވެރިކަމުގެ ކަނޑުފަތި (FAD، ރީދޫ ކުލަ). ވުޒާރާގެ FAD ލިސްޓު 4/11/2026 (ލިސްޓުގައި ލިޔެވިފައިވާ ތާރީޚު {date}). ގެއްލިފައިވާ / ނޫ ކުލައިން ދައްކާފައިވާ FAD ތައް ނުދައްކާ. ކަނޑުފަތި ކަނޑައިގެން ގޮސްދާނެ — ދަތުރުގެ ކުރިން ވުޒާރާގެ މިހާރުގެ ލިސްޓު ބައްލަވާ.",
+ shoreNote:"މިއީ ކަނޑުގައި ރޭގަނޑު މަސްވެރިކަމަށް އާންމުކޮށް ދައްކާ ސަރަހައްދެއް، އަންދާޒަކަށް. މިތަނުގައި މަސް ހުންނާނެކަމުގެ ޔަގީންކަމެއް ނެތް.",
+ boatNote:"މިއީ ބޯޓުތަކަށް އާންމުކޮށް ދައްކާ ފަރު އައްސޭރި / ކަނޑުއޮޅި ސަރަހައްދެއް، އަންދާޒަކަށް. މިތަނުގައި މަސް ހުންނާނެކަމުގެ ޔަގީންކަމެއް ނެތް.",
+ harbourNote:"އާބާދީ ރަށެއްގެ ބަނދަރު (ނިޝާނުގައި ދައްކަނީ ރަށުގެ މެދު، އަންދާޒަކަށް). މި ބަނދަރު ތިޔަ ދަތުރު ފަށާ ބަނދަރުކަމުގައި ހަމަޖައްސާ. ދެން ކޮންމެ ތަނަކަށް / ކަނޑުފަތިއަކަށް ފިއްތާލުމުން، މި ބަނދަރުން އެތަނަށް ހުރި ދުރުމިނާއި ދާން ނަގާނެ ގަޑި ދައްކާނެ — ތަން ދުރުގައި ވިޔަސް.",
+ setStartBtn:"⚓ ދަތުރު ފަށާ ބަނދަރުކަމުގައި މި ބަނދަރު ހަމަޖައްސާ",
+ fromStart:"⚓ ތިޔަ ދަތުރު ފަށާ ބަނދަރުން (އަންދާޒު)",
+ travelFoot:"ދުރުމިން ސީދާ މިނެފައި. ބޯޓު ހިނގާ އަވަސްކަން ފަރާތުގައި ހުރި ބައިގައި ބަދަލުކުރެވޭނެ. ކަނޑުގެ ހާލަތާއި ވައި އަދި އޮއިވަރު ބަދަލުވުމުން ހަގީގަތުގައި ނަގާނެ ވަގުތު ބަދަލުވާނެ. ދަތުރު ފަށާ ބަނދަރު ބަދަލުކުރުމަށް ފަރާތުގައި ހުރި ބައި ބޭނުންކުރާ، ނުވަތަ ⚓ ބަނދަރު ނިޝާނަކަށް ފިއްތާލާ.",
+ slowWord:"މަޑު",dhoniWord:"ދޯނި",speedboatWord:"ސްޕީޑްބޯޓު",hourWord:"ގަޑި",minWord:"މިނެޓު"}
+};
+function T(){return STR[LANG];}
+/* Display name in current language: FAD codes + island/atoll proper names stay,
+   the words around them switch. Raw data names are never rewritten. */
+function dispName(kind,name){
+  if(kind==="tuna"||kind==="sport")return name.replace("· nearest ","· "+T().nearest+" ");
+  if(kind==="shore")return name.replace(" — night fishing (general area)",T().nightSuffix);
+  if(kind==="boat")return name.replace(" — boat / reef edge (general area)",T().boatSuffix);
+  return name;
+}
+/* One harbour name carries an English description; translate just that part. */
+function harbourDisp(name){
+  return LANG==="dv"?name.replace("(airport island)","(އެއަރޕޯޓު ހުރި ރަށް)"):name;
+}
+/* FADs rebuilt 14 Dec 2026 from Ministry-style PDF lists dated 4 Nov 2026
+   (maskadhu tuna / vadhukadhu sport, files supplied by kodi): non-blue only,
+   62 tuna + 40 sport. Blue-highlighted = lost/cable-cut, excluded (4 tuna + 19 sport).
+   Coordinates converted from printed DMS / decimal-minutes; label = FAD code +
+   nearest inhabited island (computed); 4th field = date printed in the list. */
+const TUNA=[
+["B08D01-01 · nearest Thuraakunu, Haa Alifu",7.305278,72.709722,"24/07/2023"],
+["C09D01-01 · nearest Filladhoo, Haa Alifu",6.905000,73.495000,"09/05/2026"],
+["B08D02 · nearest Hoarafushi, Haa Alifu",7.016667,72.504167,"28/01/2026"],
+["B09D01-03 · nearest Kelaa, Haa Alifu",7.239083,73.208583,"06/05/2026"],
+["D07D01-01 · nearest Makunudhoo, Haa Dhaalu",6.439722,72.438333,"22/10/2023"],
+["C09D02 · nearest Nolhivaranfaru, Haa Dhaalu",6.573333,73.310000,"13/04/2025"],
+["C08D01 · nearest Makunudhoo, Haa Dhaalu",6.686667,72.623333,"01/12/2024"],
+["D09D01 · nearest Funadhoo, Shaviyani",6.208333,73.475000,"05/05/2026"],
+["D08D01-01 · nearest Alifushi, Raa",6.138333,72.833333,"12/11/2022"],
+["E08D01 · nearest Alifushi, Raa",6.004167,72.694167,"24/07/2022"],
+["E10D01-03 · nearest Maafaru, Noonu",5.830000,73.646667,"30/09/2025"],
+["F08D02 · nearest Maduvvari, Raa",5.423333,72.588333,"26/03/2026"],
+["E08D02 · nearest Maduvvari, Raa",5.710000,72.573333,"29/11/2024"],
+["E07D01 · nearest Maduvvari, Raa",5.572233,72.201967,"18/03/2023"],
+["F08D03 · nearest Thulhaadhoo, Baa",5.133333,72.670000,"27/11/2024"],
+["G08D01-01 · nearest Thulhaadhoo, Baa",4.996667,72.676667,"01/11/2026"],
+["G08D02 · nearest Thulhaadhoo, Baa",4.833333,72.616667,"03/11/2025"],
+["F08D01 · nearest Maduvvari, Raa",5.292778,72.746111,"21/07/2023"],
+["500 · nearest Olhuvelifushi, Lhaviyani",5.229722,73.803611,"02/08/2018"],
+["F10D01-03 · nearest Olhuvelifushi, Lhaviyani",5.498611,73.790000,"05/07/2024"],
+["F11D01-02 · nearest Olhuvelifushi, Lhaviyani",5.426667,74.138333,"30/10/2026"],
+["E10D02 · nearest Maafaru, Noonu",5.663333,73.718333,"28/03/2026"],
+["H10D01-01 · nearest Dhiffushi, Kaafu",4.425000,73.928333,"28/10/2026"],
+["G10D01 · nearest Gaafaru, Kaafu",4.753333,73.728333,"09/04/2025"],
+["H10D01 · nearest Maafushi, Kaafu",3.866944,73.688056,"20/07/2022"],
+["H10D02 · nearest Hulhumalé, Malé City",4.133333,73.800000,"20/10/2023"],
+["H08D01-01 · nearest Mathiveri, Alifu Alifu",4.273333,72.535000,"02/11/2026"],
+["I07D01 · nearest Maalhos, Alifu Alifu",3.900000,72.483333,"01/11/2025"],
+["J08D01-01 · nearest Fenfushi, Alifu Dhaalu",3.418611,72.517778,"25/05/2023"],
+["I10D02-01 · nearest Felidhoo, Vaavu",3.583333,73.806667,"18/12/2023"],
+["K10D01.01 · nearest Naalaafushi, Meemu",2.842500,73.794167,"26/09/2026"],
+["K10D02-01 · nearest Kolhufushi, Meemu",2.556667,73.576667,"27/09/2026"],
+["J10D01-01 · nearest Raiymandhoo, Meemu",3.143611,73.824722,"10/02/2024"],
+["K11D01 · nearest Raiymandhoo, Meemu",2.957500,74.109444,"08/08/2023"],
+["J07D01 · nearest Fenfushi, Alifu Dhaalu",3.166667,72.350000,"07/11/2024"],
+["K08D02 · nearest Kudahuvadhoo, Dhaalu",2.550833,72.667778,"23/10/2024"],
+["K07D01 · nearest Hulhudheli, Dhaalu",2.675000,72.378611,"01/09/2023"],
+["K08D01-01 · nearest Hulhudheli, Dhaalu",2.846667,72.628333,"08/11/2024"],
+["L08D01-01 · nearest Hirilandhoo, Thaa",2.183333,72.766667,"09/02/2026"],
+["L09D04 · nearest Madifushi, Thaa",2.268333,73.453333,"28/09/2026"],
+["L09D01 · nearest Omadhoo, Thaa",2.032778,73.015833,"23/03/2022"],
+["L08D02 · nearest Hirilandhoo, Thaa",2.083333,72.483333,"03/05/2025"],
+["L09D03-02 · nearest Madifushi, Thaa",2.450000,73.466667,"05/08/2025"],
+["M09D01 · nearest Maavah, Laamu",1.753333,73.073056,"26/05/2023"],
+["M10D02 · nearest Fonadhoo, Laamu",1.636111,73.509444,"09/11/2024"],
+["M09D02 · nearest Kunahandhoo, Laamu",1.641667,73.276389,"25/01/2025"],
+["L10D01-01 · nearest Isdhoo, Laamu",2.040000,73.721667,"29/09/2026"],
+["M10D01 · nearest Gan, Laamu",1.755000,73.765000,"11/02/2026"],
+["O09D01-01 · nearest Kolamaafushi, Gaafu Alifu",1.010000,73.063333,"21/12/2023"],
+["515 · nearest Kolamaafushi, Gaafu Alifu",1.102778,73.266667,"30/03/2019"],
+["O10D01-01 · nearest Vilin'gili, Gaafu Alifu",0.847500,73.611667,"30/09/2026"],
+["O10D02-01 · nearest Kon'dey, Gaafu Alifu",0.621667,73.735000,"08/09/2026"],
+["O08D01-01 · nearest Thinadhoo, Gaafu Dhaalu",0.766667,72.866667,"11/05/2024"],
+["P10D01-01 · nearest Kan'duhulhudhoo, Gaafu Alifu",0.200000,73.800000,"26/10/2024"],
+["P10D02 · nearest Gadhdhoo, Gaafu Dhaalu",0.083333,73.508333,"09/09/2026"],
+["P08D01 · nearest Madaveli, Gaafu Dhaalu",0.431944,72.751667,"10/08/2023"],
+["Q09D01-01 · nearest Faresmaathodaa, Gaafu Dhaalu",0.001667,73.101667,"28/08/2025"],
+["P08D02 · nearest Nadellaa, Gaafu Dhaalu",0.166667,72.818333,"12/05/2024"],
+["R10D01 · nearest Fuvahmulah, Gnaviyani",-0.426983,73.575400,"13/11/2024"],
+["R08D01 · nearest Hithadhoo, Seenu",-0.531667,72.878333,"13/09/2026"],
+["R09D01-03 · nearest Addu Hulhudhoo, Seenu",-0.736667,73.450000,"12/09/2026"],
+["548 · nearest Maradhoofeydhoo, Seenu",-0.828889,72.933056,"19/06/2021"]
+];
+const SPORT=[
+["C09V02-01 · nearest Baarah, Haa Alifu",6.801667,73.318333,"01/06/2025"],
+["C09V04 · nearest Kelaa, Haa Alifu",7.008333,73.293333,"03/10/2025"],
+["C09V03 · nearest Nolhivaran, Haa Dhaalu",6.621667,73.140000,"08/07/2024"],
+["D08V02 · nearest Makunudhoo, Haa Dhaalu",6.333333,72.728333,"06/10/2025"],
+["D09V01 · nearest Funadhoo, Shaviyani",6.164167,73.368333,"03/03/2024"],
+["D09V02 · nearest Milandhoo, Shaviyani",6.308333,73.303333,"12/04/2025"],
+["D08V01 · nearest Komandoo, Shaviyani",6.078333,72.951667,"14/04/2025"],
+["D09V03 · nearest Maaun'goodhoo, Shaviyani",6.060000,73.360000,"01/10/2025"],
+["D09V04 · nearest Noomaraa, Shaviyani",6.436583,73.157750,"26/01/2026"],
+["D08V03 · nearest Bileiyfahi, Shaviyani",6.261833,72.923333,"29/01/2026"],
+["E09V01 · nearest Hen'badhoo, Noonu",6.006944,73.396111,"30/08/2023"],
+["E09V04 · nearest Velidhoo, Noonu",5.568333,73.286667,"04/05/2026"],
+["E08V01 · nearest Alifushi, Raa",5.934533,72.856117,"17/03/2023"],
+["F09V02 · nearest In'guraidhoo, Raa",5.490700,73.121933,"21/10/2023"],
+["E09V03-01 · nearest Dhuvaafaru, Raa",5.650650,73.116850,"29/10/2026"],
+["F09V04 · nearest Maalhos, Baa",5.066667,73.166667,"27/05/2025"],
+["G08V01 · nearest Fulhadhoo, Baa",4.936667,72.915000,"04/11/2025"],
+["F09V05 · nearest Naifaru, Lhaviyani",5.420000,73.288333,"28/05/2025"],
+["G10V01 · nearest Gaafaru, Kaafu",4.738333,73.580000,"22/01/2025"],
+["H10V01 · nearest Hulhumalé, Malé City",4.188333,73.624167,"01/03/2024"],
+["I10V01 · nearest Maafushi, Kaafu",3.925000,73.560000,"02/05/2026"],
+["I08V02 · nearest Maalhos, Alifu Alifu",3.988333,72.643333,"02/11/2025"],
+["I09V01 · nearest Mahibadhoo, Alifu Dhaalu",3.774167,73.056667,"05/03/2024"],
+["I09V02 · nearest Dhan'gethi, Alifu Dhaalu",3.553333,73.025000,"25/11/2025"],
+["J10V01 · nearest Raiymandhoo, Meemu",3.163333,73.638333,"30/04/2025"],
+["K09V03 · nearest Kolhufushi, Meemu",2.676667,73.481667,"04/08/2025"],
+["K09V02 · nearest Meedhoo, Dhaalu",3.018333,73.096667,"24/01/2025"],
+["K08V02 · nearest Hulhudheli, Dhaalu",2.900000,72.741667,"01/05/2025"],
+["L09V01 · nearest Madifushi, Thaa",2.347222,73.419444,"20/06/2023"],
+["K09V01-01 · nearest Buruni, Thaa",2.625000,73.106667,"01/05/2025"],
+["L08V01 · nearest Kan'doodhoo, Thaa",2.345000,72.848333,"02/08/2026"],
+["M09V01 · nearest Maavah, Laamu",1.886667,73.175000,"12/01/2025"],
+["L10V01 · nearest Maabaidhoo, Laamu",2.041667,73.615000,"10/02/2026"],
+["O10V01 · nearest Maamendhoo, Gaafu Alifu",0.706133,73.504300,"02/03/2023"],
+["P10V01-01 · nearest Gemanafushi, Gaafu Alifu",0.435000,73.653333,"31/03/2026"],
+["O09V01 · nearest Kolamaafushi, Gaafu Alifu",0.851667,73.110000,"25/08/2025"],
+["O09V02 · nearest Kolamaafushi, Gaafu Alifu",0.716667,73.133333,"25/08/2025"],
+["P09V01 · nearest Gadhdhoo, Gaafu Dhaalu",0.223333,73.480000,"13/05/2024"],
+["P08V01-01 · nearest Thinadhoo, Gaafu Dhaalu",0.500000,72.900000,"04/02/2026"],
+["Q10V01-02 · nearest Fuvahmulah, Gnaviyani",-0.268333,73.600000,"10/09/2026"]
+];
+const ATOLLS=[
+["Haa Alifu",6.95,72.95],["Haa Dhaalu",6.58,73.05],["Shaviyani",6.25,73.20],["Noonu",5.85,73.30],
+["Raa",5.60,72.95],["Baa",5.15,73.00],["Lhaviyani",5.35,73.60],["Kaafu · Malé / Hulhumalé",4.25,73.53],
+["Alifu Alifu",4.10,72.80],["Alifu Dhaalu",3.70,72.90],["Vaavu",3.50,73.50],["Meemu",3.00,73.60],
+["Faafu",3.20,73.00],["Dhaalu",2.80,73.00],["Thaa",2.30,73.20],["Laamu",1.90,73.35],
+["Gaafu Alifu",0.70,73.40],["Gaafu Dhaalu",0.30,73.20],["Gnaviyani · Fuvahmulah",-0.30,73.18],["Seenu · Addu",-0.60,73.10]
+];
+const MV_BOUNDS=L.latLngBounds([[-1.5,71.8],[8.0,74.6]]);
+const map=L.map("map",{zoomControl:true,attributionControl:true,minZoom:6,maxZoom:14,maxBounds:MV_BOUNDS,maxBoundsViscosity:1,worldCopyJump:false,zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:90,tapTolerance:20}).setView([3.2,73.3],7);
+map.fitBounds([[-1.1,72.2],[7.5,74.3]],{padding:[8,8]});
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
+ {attribution:"Esri Ocean · OpenSeaMap",maxZoom:14,maxNativeZoom:10}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:14,maxNativeZoom:10,opacity:.55}).addTo(map);
+const seaLayer=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxZoom:14,maxNativeZoom:18,opacity:.9}); /* v1.4.61 declutter: off by default, toggle in layers */
+
+/* Coordinate graticule every 1 degree with edge labels */
+const grat=L.layerGroup().addTo(map);
+for(let lat=-2;lat<=8;lat++){
+  L.polyline([[lat,71.5],[lat,75]],{color:"#2f6f8f",weight:1,dashArray:"4 5",opacity:.32}).addTo(grat);
+  L.marker([lat,71.62],{interactive:false,icon:L.divIcon({className:"",html:'<span class="grat-label">'+Math.abs(lat)+"°"+(lat<0?"S":lat>0?"N":"")+"</span>",iconSize:[44,16]})}).addTo(grat);
+}
+for(let lon=72;lon<=75;lon++){
+  L.polyline([[-2,lon],[8,lon]],{color:"#2f6f8f",weight:1,dashArray:"4 5",opacity:.32}).addTo(grat);
+  L.marker([7.82,lon],{interactive:false,icon:L.divIcon({className:"",html:'<span class="grat-label">'+lon+"°E</span>",iconSize:[44,16]})}).addTo(grat);
+}
+L.control.scale({imperial:true,metric:true,position:"bottomleft"}).addTo(map);
+
+/* Compass rose + chart title block */
+const Compass=L.Control.extend({options:{position:"topright"},onAdd(){
+  const d=L.DomUtil.create("div","compass");
+  d.innerHTML='<svg id="compassSvg" width="84" height="84" viewBox="0 0 100 100" aria-label="'+T().compassAria+'">'
+   +'<circle cx="50" cy="50" r="46" fill="none" stroke="#123c5e" stroke-width="1.5"/>'
+   +'<circle cx="50" cy="50" r="34" fill="none" stroke="#7aa7bd"/>'
+   +'<polygon points="50,4 56,50 44,50" fill="#b91c1c"/><polygon points="50,96 56,50 44,50" fill="#123c5e"/>'
+   +'<polygon points="4,50 50,44 50,56" fill="#7aa7bd"/><polygon points="96,50 50,44 50,56" fill="#7aa7bd"/>'
+   +'<text class="cmp" x="50" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">'+T().compass[0]+'</text>'
+   +'<text class="cmp" x="50" y="90" text-anchor="middle" font-size="11" fill="#123c5e">'+T().compass[1]+'</text>'
+   +'<text class="cmp" x="82" y="54" text-anchor="middle" font-size="11" fill="#123c5e">'+T().compass[2]+'</text>'
+   +'<text class="cmp" x="18" y="54" text-anchor="middle" font-size="11" fill="#123c5e">'+T().compass[3]+'</text></svg>';
+  return d;}});
+map.addControl(new Compass());
+const TitleBlock=L.Control.extend({options:{position:"bottomright"},onAdd(){
+  const d=L.DomUtil.create("div","chart-title");
+  d.innerHTML='<b id="chartTitle"></b><small id="chartSub"></small><small><b id="chartWarn"></b></small>';
+  return d;}});
+map.addControl(new TitleBlock());
+
+function icon(kind,glyph){
+  return L.divIcon({className:"buoy-icon",html:'<div class="buoy '+kind+'"><span>'+glyph+"</span></div>",iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-16]});
+}
+/* All inhabited islands as ports/harbours (189) + Gan airport-island port.
+   Island-centre coords approx: Maldives Island Registry (mv-islands.vercel.app),
+   consolidated from OneMap/census sources, snapshot 2026-06-11. [name, atoll, lat, lng] */
+const HARBOURS=[
+["Baarah", "Haa Alifu", 6.8167, 73.2084],["Dhidhdhoo", "Haa Alifu", 6.8881, 73.1109],["Filladhoo", "Haa Alifu", 6.8931, 73.2291],
+["Hoarafushi", "Haa Alifu", 6.9827, 72.8941],["Ihavandhoo", "Haa Alifu", 6.9529, 72.9262],["Kelaa", "Haa Alifu", 6.9533, 73.2158],
+["Maarandhoo", "Haa Alifu", 6.8524, 72.9843],["Molhadhoo", "Haa Alifu", 7.0139, 72.9974],["Muraidhoo", "Haa Alifu", 6.8379, 73.1673],
+["Thakandhoo", "Haa Alifu", 6.8442, 72.9956],["Thuraakunu", "Haa Alifu", 7.1042, 72.8991],["Uligan", "Haa Alifu", 7.0829, 72.9264],
+["Utheemu", "Haa Alifu", 6.8347, 73.1126],["Vashafaru", "Haa Alifu", 6.8976, 73.1598],["Finey", "Haa Dhaalu", 6.7459, 73.0534],
+["Hanimaadhoo", "Haa Dhaalu", 6.7539, 73.1697],["Hirimaradhoo", "Haa Dhaalu", 6.7248, 73.0242],["Kulhudhuffushi", "Haa Dhaalu", 6.6232, 73.0689],
+["Kumundhoo", "Haa Dhaalu", 6.5716, 73.052],["Kurin'bi", "Haa Dhaalu", 6.6656, 72.9966],["Makunudhoo", "Haa Dhaalu", 6.4094, 72.7051],
+["Naivaadhoo", "Haa Dhaalu", 6.747, 72.9349],["Nellaidhoo", "Haa Dhaalu", 6.7149, 72.947],["Neykurendhoo", "Haa Dhaalu", 6.543, 72.9798],
+["Nolhivaran", "Haa Dhaalu", 6.6624, 73.0824],["Nolhivaranfaru", "Haa Dhaalu", 6.6953, 73.1185],["Vaikaradhoo", "Haa Dhaalu", 6.5498, 72.9531],
+["Bileiyfahi", "Shaviyani", 6.3378, 72.974],["Feevah", "Shaviyani", 6.3489, 73.2094],["Feydhoo", "Shaviyani", 6.3606, 73.0488],
+["Foakaidhoo", "Shaviyani", 6.3267, 73.1493],["Funadhoo", "Shaviyani", 6.1533, 73.2899],["Goidhoo", "Shaviyani", 6.4301, 72.9297],
+["Kan'ditheemu", "Shaviyani", 6.4405, 72.9161],["Komandoo", "Shaviyani", 6.0542, 73.0543],["Lhaimagu", "Shaviyani", 6.164, 73.2515],
+["Maaun'goodhoo", "Shaviyani", 6.0367, 73.2838],["Maroshi", "Shaviyani", 6.2097, 73.0614],["Milandhoo", "Shaviyani", 6.2865, 73.2445],
+["Narudhoo", "Shaviyani", 6.2643, 73.2182],["Noomaraa", "Shaviyani", 6.4342, 73.0691],["Fodhdhoo", "Noonu", 5.7438, 73.216],
+["Hen'badhoo", "Noonu", 5.9675, 73.3929],["Holhudhoo", "Noonu", 5.7531, 73.2555],["Ken'dhikulhudhoo", "Noonu", 5.9525, 73.4155],
+["Kudafari", "Noonu", 5.8828, 73.4004],["Landhoo", "Noonu", 5.8818, 73.4662],["Lhohi", "Noonu", 5.816, 73.3776],
+["Maafaru", "Noonu", 5.8246, 73.4715],["Maalhendhoo", "Noonu", 5.9024, 73.4561],["Magoodhoo", "Noonu", 5.7764, 73.3625],
+["Manadhoo", "Noonu", 5.766, 73.4109],["Miladhoo", "Noonu", 5.7905, 73.3626],["Velidhoo", "Noonu", 5.6644, 73.2734],
+["Alifushi", "Raa", 5.9673, 72.9532],["An'golhitheemu", "Raa", 5.7929, 73.0066],["Dhuvaafaru", "Raa", 5.6292, 73.0414],
+["Fainu", "Raa", 5.4635, 73.0346],["Hulhudhuffaaru", "Raa", 5.7655, 73.0121],["In'guraidhoo", "Raa", 5.477, 73.0367],
+["Innamaadhoo", "Raa", 5.5494, 73.0442],["Kinolhas", "Raa", 5.4484, 73.0301],["Maakurathu", "Raa", 5.6062, 73.0437],
+["Maduvvari", "Raa", 5.4863, 72.896],["Meedhoo", "Raa", 5.4581, 72.9553],["Rasgetheemu", "Raa", 5.8077, 73.003],
+["Rasmaadhoo", "Raa", 5.5631, 73.0437],["Un'goofaaru", "Raa", 5.6683, 73.0297],["Vaadhoo", "Raa", 5.8562, 72.9911],
+["Dharavandhoo", "Baa", 5.157, 73.1307],["Dhonfan", "Baa", 5.188, 73.1229],["Eydhafushi", "Baa", 5.1027, 73.0708],
+["Fehendhoo", "Baa", 4.8818, 72.9688],["Fulhadhoo", "Baa", 4.8847, 72.9325],["Goidhoo", "Baa", 4.8721, 72.9996],
+["Hithaadhoo", "Baa", 5.0074, 72.9229],["Kamadhoo", "Baa", 5.282, 73.137],["Kendhoo", "Baa", 5.2754, 73.01],
+["Kihaadhoo", "Baa", 5.2152, 73.1251],["Kudarikilu", "Baa", 5.3004, 73.0708],["Maalhos", "Baa", 5.1347, 73.1082],
+["Thulhaadhoo", "Baa", 5.0219, 72.8411],["Hinnavaru", "Lhaviyani", 5.4925, 73.4114],["Kurendhoo", "Lhaviyani", 5.334, 73.4635],
+["Naifaru", "Lhaviyani", 5.4448, 73.3653],["Olhuvelifushi", "Lhaviyani", 5.2785, 73.6068],["Dhiffushi", "Kaafu", 4.4419, 73.7143],
+["Gaafaru", "Kaafu", 4.7362, 73.4996],["Gulhi", "Kaafu", 3.9909, 73.5089],["Guraidhoo", "Kaafu", 3.9007, 73.4681],
+["Hinmafushi", "Kaafu", 4.3083, 73.5711],["Huraa", "Kaafu", 4.3336, 73.6015],["Kaashidhoo", "Kaafu", 4.9564, 73.4604],
+["Maafushi", "Kaafu", 3.9411, 73.4896],["Thulusdhoo", "Kaafu", 4.3731, 73.6477],["Hulhumalé", "Malé City", 4.2221, 73.5425],
+["Malé", "Malé City", 4.1744, 73.5097],["Vilin'gili", "Malé City", 4.1734, 73.4853],["Bodufolhudhoo", "Alifu Alifu", 4.1857, 72.7735],
+["Feridhoo", "Alifu Alifu", 4.0511, 72.7256],["Himandhoo", "Alifu Alifu", 3.9211, 72.7442],["Maalhos", "Alifu Alifu", 3.9864, 72.7192],
+["Mathiveri", "Alifu Alifu", 4.192, 72.7461],["Rasdhoo", "Alifu Alifu", 4.2631, 72.9917],["Thoddoo", "Alifu Alifu", 4.4371, 72.9594],
+["Ukulhas", "Alifu Alifu", 4.2149, 72.8641],["Dhan'gethi", "Alifu Dhaalu", 3.6076, 72.956],["Dhidhdhoo", "Alifu Dhaalu", 3.4846, 72.8786],
+["Dhigurah", "Alifu Dhaalu", 3.5279, 72.9239],["Fenfushi", "Alifu Dhaalu", 3.4892, 72.783],["Hangnaameedhoo", "Alifu Dhaalu", 3.8493, 72.9553],
+["Kun'burudhoo", "Alifu Dhaalu", 3.7755, 72.9247],["Maamigili", "Alifu Dhaalu", 3.4748, 72.8331],["Mahibadhoo", "Alifu Dhaalu", 3.7572, 72.9689],
+["Mandhoo", "Alifu Dhaalu", 3.6979, 72.7098],["Omadhoo", "Alifu Dhaalu", 3.7916, 72.9621],["Felidhoo", "Vaavu", 3.472, 73.5471],
+["Fulidhoo", "Vaavu", 3.6804, 73.4157],["Keyodhoo", "Vaavu", 3.4621, 73.5501],["Rakeedhoo", "Vaavu", 3.3149, 73.4697],
+["Thinadhoo", "Vaavu", 3.4877, 73.5383],["Dhiggaru", "Meemu", 3.1119, 73.5652],["Kolhufushi", "Meemu", 2.777, 73.4243],
+["Maduvvari", "Meemu", 3.1049, 73.5731],["Mulah", "Meemu", 2.9466, 73.5844],["Muli", "Meemu", 2.918, 73.5811],
+["Naalaafushi", "Meemu", 2.8954, 73.5774],["Raiymandhoo", "Meemu", 3.0894, 73.6391],["Veyvah", "Meemu", 2.9563, 73.5999],
+["Bileiydhoo", "Faafu", 3.1184, 72.984],["Dharan'boodhoo", "Faafu", 3.063, 72.9257],["Feeali", "Faafu", 3.27, 73.0017],
+["Magoodhoo", "Faafu", 3.0792, 72.9637],["Nilandhoo", "Faafu", 3.0571, 72.8888],["Ban'didhoo", "Dhaalu", 2.9367, 72.9902],
+["Hulhudheli", "Dhaalu", 2.8584, 72.8465],["Kudahuvadhoo", "Dhaalu", 2.6701, 72.8889],["Maaen'boodhoo", "Dhaalu", 2.6958, 72.9634],
+["Meedhoo", "Dhaalu", 2.998, 73.0073],["Rin'budhoo", "Dhaalu", 2.9245, 72.8954],["Buruni", "Thaa", 2.5588, 73.1065],
+["Dhiyamigili", "Thaa", 2.3399, 73.3368],["Gaadhiffushi", "Thaa", 2.2527, 73.2125],["Guraidhoo", "Thaa", 2.3226, 73.3176],
+["Hirilandhoo", "Thaa", 2.2704, 72.9321],["Kan'doodhoo", "Thaa", 2.3213, 72.9167],["Kin'bidhoo", "Thaa", 2.1683, 73.0661],
+["Madifushi", "Thaa", 2.3568, 73.3547],["Omadhoo", "Thaa", 2.1676, 73.0236],["Thimarafushi", "Thaa", 2.2093, 73.1485],
+["Vandhoo", "Thaa", 2.2917, 72.9419],["Veymandoo", "Thaa", 2.1872, 73.095],["Vilufushi", "Thaa", 2.5032, 73.3082],
+["Dhan'bidhoo", "Laamu", 2.0942, 73.5447],["Fonadhoo", "Laamu", 1.8343, 73.5001],["Gan", "Laamu", 1.9143, 73.5409],
+["Hithadhoo", "Laamu", 1.7968, 73.3883],["Isdhoo", "Laamu", 2.1243, 73.577],["Kalaidhoo", "Laamu", 2.1142, 73.5605],
+["Kunahandhoo", "Laamu", 1.7834, 73.3682],["Maabaidhoo", "Laamu", 2.0293, 73.5326],["Maamendhoo", "Laamu", 1.8179, 73.3897],
+["Maavah", "Laamu", 1.8855, 73.2432],["Mundoo", "Laamu", 2.0118, 73.5339],["Dhaandhoo", "Gaafu Alifu", 0.6208, 73.4611],
+["Dhevvadhoo", "Gaafu Alifu", 0.5569, 73.2421],["Gemanafushi", "Gaafu Alifu", 0.4424, 73.5683],["Kan'duhulhudhoo", "Gaafu Alifu", 0.3513, 73.5397],
+["Kolamaafushi", "Gaafu Alifu", 0.8375, 73.1847],["Kon'dey", "Gaafu Alifu", 0.4993, 73.5488],["Maamendhoo", "Gaafu Alifu", 0.7138, 73.4389],
+["Nilandhoo", "Gaafu Alifu", 0.6364, 73.4463],["Vilin'gili", "Gaafu Alifu", 0.7563, 73.4349],["Faresmaathodaa", "Gaafu Dhaalu", 0.1995, 73.1872],
+["Fiyoaree", "Gaafu Dhaalu", 0.2214, 73.1366],["Gadhdhoo", "Gaafu Dhaalu", 0.2902, 73.458],["Hoan'dehdhoo", "Gaafu Dhaalu", 0.4445, 73.0043],
+["Madaveli", "Gaafu Dhaalu", 0.4588, 72.9989],["Nadellaa", "Gaafu Dhaalu", 0.2935, 73.0408],["Rathafandhoo", "Gaafu Dhaalu", 0.2527, 73.1047],
+["Thinadhoo", "Gaafu Dhaalu", 0.5324, 72.9984],["Vaadhoo", "Gaafu Dhaalu", 0.2273, 73.2737],["Fuvahmulah", "Gnaviyani", -0.2951, 73.4251],
+["Addu Hulhudhoo", "Seenu", -0.5974, 73.2279],["Addu Meedhoo", "Seenu", -0.5846, 73.2301],["Feydhoo", "Seenu", -0.6827, 73.1349],
+["Hithadhoo", "Seenu", -0.6121, 73.0918],["Maradhoo", "Seenu", -0.6652, 73.1189],["Maradhoofeydhoo", "Seenu", -0.6735, 73.1258],
+["Gan (airport island)", "Seenu", -0.693, 73.155]
+];
+function distNm(lat1,lon1,lat2,lon2){
+  const R=3440.065,dLa=(lat2-lat1)*Math.PI/180,dLo=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLa/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function speedKn(id,def){const v=parseFloat(document.getElementById(id).value);return (isFinite(v)&&v>=1&&v<=60)?v:def;}
+function fmtHours(h){
+  if(h<1)return "~"+Math.max(1,Math.round(h*60))+" "+T().minWord;
+  const H=Math.floor(h),M=Math.round((h-H)*60);
+  return "~"+H+" "+T().hourWord+(M?" "+M+" "+T().minWord:"");
+}
+let startIdx=Math.max(0,HARBOURS.findIndex(h=>h[0]==="Hulhumalé")); /* Hulhumalé default */
+try{const v=localStorage.getItem("df-start-harbour");
+  const i=HARBOURS.findIndex(h=>h[0]+"|"+h[1]===v);if(i>=0)startIdx=i;}catch(e){}
+function harbourRow(h,slow,dhoni,speed,cls){
+  return '<div class="row '+cls+'"><b>'+h.name+'</b><br><span class="coord">'
+    +h.nm.toFixed(1)+' nm ('+(h.nm*1.852).toFixed(1)+' km)</span><br><span class="times">'
+    +'🐢 '+T().slowWord+' '+slow+' kn: '+fmtHours(h.nm/slow)
+    +' · ⛵ '+T().dhoniWord+' '+dhoni+' kn: '+fmtHours(h.nm/dhoni)
+    +' · 🚤 '+T().speedboatWord+' '+speed+' kn: '+fmtHours(h.nm/speed)+'</span></div>';
+}
+function travelHtml(lat,lon){
+  const slow=speedKn("spSlow",5),dhoni=speedKn("spDhoni",8),speed=speedKn("spSpeed",25);
+  const allH=HARBOURS.map((h,i)=>({i,name:harbourDisp(h[0])+" · "+h[1],nm:distNm(lat,lon,h[2],h[3])}));
+  const sel=allH[startIdx];
+  return '<div class="travel"><b>'+T().fromStart+'</b>'
+    +harbourRow(sel,slow,dhoni,speed,"sel")+'</div>';
+}
+function setStartHarbour(i,announce){
+  if(!(i>=0&&i<HARBOURS.length))return;
+  startIdx=i;
+  const sel=document.getElementById("startHarbour");if(sel)sel.value=String(i);
+  try{localStorage.setItem("df-start-harbour",HARBOURS[i][0]+"|"+HARBOURS[i][1]);}catch(e){}
+  const note=document.getElementById("startNote");
+  if(note)note.textContent=T().startNoteSel.replace("{name}",harbourDisp(HARBOURS[i][0])+" · "+HARBOURS[i][1]);
+  if(announce)map.closePopup();
+}
+const layers={tuna:L.layerGroup().addTo(map),sport:L.layerGroup().addTo(map),
+              shore:L.layerGroup(),boat:L.layerGroup() /* v1.4.61 declutter: off by default */,harbour:L.layerGroup().addTo(map)};
+const all=[];
+function add(kind,name,lat,lon,noteFn,hIdx){
+  const m=L.marker([lat,lon],{icon:icon(kind,kind==="tuna"?"🐟":kind==="sport"?"🎣":kind==="shore"?"🌙":kind==="harbour"?"⚓":"🚤")})
+    .bindPopup(()=>"<b>"+dispName(kind,name)+"</b><br><span class='coord'>"+lat.toFixed(4)+", "+lon.toFixed(4)+"</span><br>"+noteFn()
+      +(kind==="harbour"
+        ?'<br><button type="button" class="setstart" onclick="setStartHarbour('+hIdx+',true)">'+T().setStartBtn+'</button>'
+        :travelHtml(lat,lon)));
+  m.addTo(layers[kind]);all.push({kind,name,lat,lon,marker:m});return m;
+}
+TUNA.forEach(t=>add("tuna",t[0],t[1],t[2],()=>T().tunaNote.replace("{date}",t[3])));
+SPORT.forEach(t=>add("sport",t[0],t[1],t[2],()=>T().sportNote.replace("{date}",t[3])));
+ATOLLS.forEach(a=>{
+  add("shore",a[0]+" — night fishing (general area)",a[1],a[2],()=>T().shoreNote);
+  add("boat",a[0]+" — boat / reef edge (general area)",a[1]+0.16,a[2]+0.22,()=>T().boatNote);
+});
+/* Harbour markers clustered by zoom (190 anchors would bury the chart):
+   grid-cluster in projected pixels; cluster tap zooms in, single ⚓ opens popup. */
+function renderHarbours(){
+  layers.harbour.clearLayers();
+  const cell=54,groups={};
+  HARBOURS.forEach((h,i)=>{
+    const p=map.project([h[2],h[3]],map.getZoom());
+    const k=Math.floor(p.x/cell)+":"+Math.floor(p.y/cell);
+    (groups[k]=groups[k]||[]).push(i);
+  });
+  Object.values(groups).forEach(idx=>{
+    if(idx.length===1){
+      const i=idx[0],h=HARBOURS[i];
+      L.marker([h[2],h[3]],{icon:L.divIcon({className:"buoy-icon",html:'<div class="buoy harbour"><span>⚓</span></div>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-13]})})
+        .bindPopup(()=>"<b>⚓ "+harbourDisp(h[0])+" · "+h[1]+"</b><br><span class='coord'>"+h[2].toFixed(4)+", "+h[3].toFixed(4)+"</span><br>"
+          +T().harbourNote
+          +'<br><button type="button" class="setstart" onclick="setStartHarbour('+i+',true)">'+T().setStartBtn+'</button>')
+        .addTo(layers.harbour);
+    }else{
+      const lat=idx.reduce((s,i)=>s+HARBOURS[i][2],0)/idx.length;
+      const lng=idx.reduce((s,i)=>s+HARBOURS[i][3],0)/idx.length;
+      const size=idx.length>=20?46:idx.length>=8?40:34;
+      L.marker([lat,lng],{icon:L.divIcon({className:"buoy-icon",html:'<div class="hcluster" style="width:'+size+'px;height:'+size+'px">⚓'+idx.length+"</div>",iconSize:[size,size],iconAnchor:[size/2,size/2]})})
+        .on("click",()=>map.setView([lat,lng],Math.min(13,map.getZoom()+2)))
+        .addTo(layers.harbour);
+    }
+  });
+}
+renderHarbours();
+map.on("zoomend",renderHarbours);
+/* Start-harbour dropdown */
+let buildHarbourOptions=null;
+(function(){
+  const sel=document.getElementById("startHarbour");
+  function buildOptions(q){
+    sel.innerHTML="";let group=null,groupName=null,shown=0;
+    HARBOURS.forEach((h,i)=>{
+      if(q&&!(h[0]+" "+h[1]).toLowerCase().includes(q))return;
+      if(h[1]!==groupName){groupName=h[1];group=document.createElement("optgroup");group.label=h[1];sel.appendChild(group);}
+      const o=document.createElement("option");o.value=String(i);o.textContent="⚓ "+harbourDisp(h[0])+" · "+h[1];group.appendChild(o);shown++;
+    });
+    if(!shown){const o=document.createElement("option");o.value=String(startIdx);o.textContent=T().noMatch;sel.appendChild(o);}
+    sel.value=String(startIdx);
+  }
+  buildHarbourOptions=buildOptions;
+  buildOptions("");
+  document.getElementById("harbourFilter").addEventListener("input",e=>buildOptions(e.target.value.trim().toLowerCase()));
+  sel.addEventListener("change",()=>setStartHarbour(parseInt(sel.value,10),false));
+  setStartHarbour(startIdx,false);
+})();
+document.querySelectorAll("[data-layer]").forEach(cb=>{
+  cb.addEventListener("change",()=>{
+    const k=cb.dataset.layer;
+    const layer=k==="sea"?seaLayer:layers[k];
+    if(cb.checked)layer.addTo(map);else map.removeLayer(layer);
+  });
+});
+const list=document.getElementById("list");
+function renderList(){
+  list.innerHTML="";
+  all.forEach(p=>{
+    const li=document.createElement("li");
+    li.innerHTML=(p.kind==="tuna"?"🐟 ":p.kind==="sport"?"🎣 ":p.kind==="shore"?"🌙 ":p.kind==="harbour"?"⚓ ":"🚤 ")
+      +dispName(p.kind,p.name)+'<br><span class="coord">'+p.lat.toFixed(4)+", "+p.lon.toFixed(4)+"</span>";
+    li.onclick=()=>{map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),9));p.marker.openPopup();};
+    list.appendChild(li);
+  });
+}
+renderList();
+/* Language toggle: every visible string switches (see STR above). */
+function setLang(l){
+  LANG=l;try{localStorage.setItem("df-lang",l);}catch(e){}
+  const t=T();
+  document.documentElement.lang=l;document.documentElement.dir=t.dir;
+  document.title=t.docTitle;
+  document.getElementById("metaDesc").setAttribute("content",t.metaDesc);
+  const byId={title:t.title,subtitle:t.sub,warn:t.warn,backLink:t.back,startHead:t.startHead,
+    layersHead:t.layersHead,fishLink:t.fishLink,legendHead:t.legendHead,speedHead:t.speedHead,spSlowLbl:t.spSlowLbl,
+    spDhoniLbl:t.spDhoniLbl,spSpeedLbl:t.spSpeedLbl,speedNote:t.speedNote,listHead:t.listHead,
+    srcHead:t.srcHead,pdfHead:t.pdfHead,pdfTuna:t.pdfTuna,pdfSport:t.pdfSport,pdfNote:t.pdfNote,
+    foot:t.foot,chartTitle:t.chartTitle,chartSub:t.chartSub,chartWarn:t.chartWarn};
+  for(const id in byId){const el=document.getElementById(id);if(el)el.textContent=byId[id];}
+  document.getElementById("srcBody").innerHTML=t.srcHtml;
+  document.querySelectorAll("[data-t]").forEach(el=>{if(t[el.dataset.t])el.textContent=t[el.dataset.t];});
+  const hf=document.getElementById("harbourFilter");
+  hf.placeholder=t.searchPh;hf.setAttribute("aria-label",t.searchAria);
+  document.getElementById("startHarbour").setAttribute("aria-label",t.startAria);
+  document.getElementById("map").setAttribute("aria-label",t.mapAria);
+  const svg=document.getElementById("compassSvg");
+  if(svg){svg.setAttribute("aria-label",t.compassAria);
+    svg.querySelectorAll(".cmp").forEach((el,i)=>{el.textContent=t.compass[i];
+      el.setAttribute("font-size",l==="dv"?"9.5":(i===0?"13":"11"));});}
+  const zi=document.querySelector(".leaflet-control-zoom-in"),zo=document.querySelector(".leaflet-control-zoom-out");
+  if(zi){zi.title=t.zoomIn;zi.setAttribute("aria-label",t.zoomIn);}
+  if(zo){zo.title=t.zoomOut;zo.setAttribute("aria-label",t.zoomOut);}
+  document.getElementById("btnDV").classList.toggle("active",l==="dv");
+  document.getElementById("btnEN").classList.toggle("active",l==="en");
+  if(buildHarbourOptions)buildHarbourOptions(hf.value.trim().toLowerCase());
+  setStartHarbour(startIdx,false); /* refresh start-harbour note in new language */
+  renderList();
+  map.closePopup(); /* no stale-language popup left open */
+  setTimeout(()=>map.invalidateSize(),60);
+}
+document.getElementById("btnDV").onclick=()=>setLang("dv");
+document.getElementById("btnEN").onclick=()=>setLang("en");
+setLang(LANG);
+</script>
+</body>
+</html>

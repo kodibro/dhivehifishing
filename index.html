@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="dv" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ދިވެހި މަސްވެރިކަން</title>
+<meta name="description" content="Dhivehi Fishing — sea conditions, best fishing time, fish guide and FAD chart for the Maldives.">
+<link rel="preload" href="MV_Faseyha.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="hook">🎣</span><div>
+    <h1 id="appTitle">ދިވެހި މަސްވެރިކަން</h1>
+    <div class="tag" id="appTag">މިހާރު މަސްވެރިކަމުގެ ހާލަތު</div>
+  </div></div>
+  <div class="toggles">
+    <button id="btnDV" class="active">ދިވެހި</button><button id="btnEN">English</button>
+    <a class="ndma" href="tel:115" title="NDMA">🚨 115</a>
+  </div>
+</header>
+
+<main>
+  <div id="alertStrip" hidden></div>
+
+  <section class="search card">
+    <input id="q" type="search" dir="ltr" autocomplete="off" placeholder="ރަށް ނުވަތަ އަތޮޅު ހޯދާ…">
+    <button id="btnLoc">📍</button>
+    <div id="results"></div>
+    <div id="status"></div>
+  </section>
+
+  <section class="card verdict" id="verdictCard"><div id="verdictBody"></div></section>
+
+  <section class="card"><h2 id="seaHead"></h2><div id="seaBody"></div></section>
+
+  <section class="card"><h2 id="bestHead"></h2><div id="bestBody"></div>
+    <div id="hourStrip"></div></section>
+
+  <section class="card"><h2 id="fishHead"></h2>
+    <p class="hint" id="fishHint"></p>
+    <div id="fishGrid"></div>
+    <div id="fishDetail" hidden></div>
+  </section>
+
+  <section class="card"><h2 id="methodHead"></h2><div id="methodBody"></div></section>
+
+  <a class="chart-btn" href="chart.html" id="chartBtn"></a>
+
+  <section class="card"><h2 id="daysHead"></h2><div id="daysBody"></div></section>
+
+  <section class="card safety"><h2 id="safetyHead"></h2><div id="safetyBody"></div></section>
+
+  <footer id="foot"></footer>
+</main>
+<script src="places.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
