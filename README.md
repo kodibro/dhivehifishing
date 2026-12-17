@@ -1,7 +1,8 @@
 # Dhivehi Fishing (web v1, 17 Dec 2026)
 
 Standalone fishing web app, separate from Dhivehi Weather.
-Proposed repo: `kodibro/dhivehi-fishing` → https://kodibro.github.io/dhivehi-fishing/
+Repo: `kodibro/dhivehifishing` → https://kodibro.github.io/dhivehifishing/
+Design matched to Dhivehi Weather v2 (dark navy glass, gold/yellow, teal) 17 Dec 2026.
 
 - `index.html` + `style.css` + `app.js` + `places.js` — verdict, sea now,
   best 3 hours + hour grades, tap-a-fish guide, methods, 7 days, safety.
