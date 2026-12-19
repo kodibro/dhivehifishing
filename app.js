@@ -21,7 +21,14 @@ function dayName(iso){const d=new Date(iso);return (lang==="dv"?DAYS_DV:DAYS_EN)
 const DIR_EN=["N","NE","E","SE","S","SW","W","NW"];
 const DIR_DV=["އުތުރު","އުތުރު-އިރުމަތި","އިރުމަތި","ދެކުނު-އިރުމަތި","ދެކުނު","ދެކުނު-ހުޅަނގު","ހުޅަނގު","އުތުރު-ހުޅަނގު"];
 function dir(deg){if(deg==null||!isFinite(deg))return"—";return (lang==="dv"?DIR_DV:DIR_EN)[Math.round(deg/45)%8]}
-function placeName(n){if(lang!=="dv"||!n)return n;const base=String(n).replace(/ Atoll$/,"");return PLACE_DV[n]||ATOLL_DV[base]||n}
+function placeName(n){if(!n)return n;const parts=String(n).split(" · ");
+  if(lang!=="dv")return n;
+  const base=parts[0].replace(/ Atoll$/,"");
+  const nm=PLACE_DV[parts[0]]||ATOLL_DV[base]||parts[0];
+  return parts[1]?nm+" · "+(ATOLL_DV[parts[1]]||parts[1]):nm}
+function atollLabel(p){if(p.atoll==="Atoll")return lang==="dv"?"އަތޮޅު":"Atoll";
+  if(lang==="dv")return ATOLL_DV[p.atoll]||p.atoll;
+  return p.atoll==="Malé City"?"Malé City":p.atoll+" Atoll"}
 
 function score(wind,gust,wave){let s=100;
   if(wind!=null)s-=Math.min(45,Math.max(0,wind-10)*1.6);
@@ -302,28 +309,56 @@ async function loadAlert(){
       :`<b>${esc(cur.level||"")} Alert</b> — ${esc((cur.description||cur.headline||"").split(".")[0])}. <a href="https://cap.meteorology.gov.mv/rss/alerts/" target="_blank" rel="noopener">MMS</a>`;
   }catch(e){/* alert strip is best-effort; safety section always shows */}
 }
-/* Search + GPS */
-const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-$("#q").addEventListener("input",e=>{
-  const q=fold(e.target.value.trim());
-  if(q.length<2){$("#results").innerHTML="";return}
-  const hits=MV_PLACES.filter(p=>fold(p.n).includes(q)||(p.a||[]).some(a=>fold(a).includes(q))).slice(0,8);
-  $("#results").innerHTML=hits.map(p=>`<button data-n="${esc(p.n)}">${esc(placeName(p.n))}</button>`).join("")
-    ||`<span class="line">${L("No island found.","ރަށެއް ނުފެނުނު.")}</span>`;
-  document.querySelectorAll("#results button").forEach(b=>b.onclick=()=>{
-    const p=MV_PLACES.find(x=>x.n===b.dataset.n);
-    place={lat:p.lat,lon:p.lon,name:p.n};
-    localStorage.setItem("df-place",JSON.stringify(place));
-    $("#results").innerHTML="";$("#q").value="";DATA=null;load();});
+/* Search + GPS — all inhabited islands (places.js), instant dropdown:
+   2+ letters, partial match anywhere, accents/apostrophes ignored,
+   starts-with first, big tap rows with atoll, Enter picks first. */
+const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’\-]/g,"").replace(/\s+/g," ").trim();
+let searchHits=[];
+function rankPlace(p,q){
+  const n=fold(p.n),al=(p.a||[]).map(fold),at=fold(p.atoll||"");
+  if(n===q)return 0;
+  if(n.startsWith(q))return 1;
+  if(al.some(a=>a.startsWith(q)))return 2;
+  if(at.startsWith(q))return 3;
+  if(n.includes(q))return 4;
+  if(al.some(a=>a.includes(q)))return 5;
+  if(at.includes(q))return 6;
+  return -1;
+}
+function pickPlace(p){
+  if(!p)return;
+  place={lat:p.lat,lon:p.lon,name:p.atoll==="Atoll"?p.n:p.n+" · "+p.atoll};
+  localStorage.setItem("df-place",JSON.stringify(place));
+  $("#results").innerHTML="";$("#q").value="";$("#btnClear").hidden=true;
+  searchHits=[];DATA=null;load();
+}
+function runSearch(){
+  const q=fold($("#q").value);
+  $("#btnClear").hidden=!$("#q").value;
+  if(q.length<2){$("#results").innerHTML="";searchHits=[];return}
+  searchHits=MV_PLACES.map((p,i)=>({p,i,r:rankPlace(p,q)}))
+    .filter(x=>x.r>=0)
+    .sort((a,b)=>a.r-b.r||a.p.n.length-b.p.n.length||a.i-b.i)
+    .slice(0,12).map(x=>x.p);
+  $("#results").innerHTML=searchHits.length
+    ?searchHits.map((p,k)=>`<button type="button" class="hit" data-k="${k}"><span class="hit-n">${esc(placeName(p.n))}</span><span class="hit-a">${esc(atollLabel(p))}</span></button>`).join("")
+    :`<span class="line">${L("No island found — check the spelling.","ރަށެއް ނުފެނުނު — ނަން އަލުން ބަލާ.")}</span>`;
+  document.querySelectorAll("#results .hit").forEach(b=>b.onclick=()=>pickPlace(searchHits[+b.dataset.k]));
+}
+$("#q").addEventListener("input",runSearch);
+$("#q").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&searchHits.length){e.preventDefault();pickPlace(searchHits[0])}
+  if(e.key==="Escape"){$("#q").value="";runSearch()}
 });
+$("#btnClear").onclick=()=>{$("#q").value="";runSearch();$("#q").focus()};
 $("#btnLoc").onclick=()=>{
   if(!navigator.geolocation){$("#status").textContent=L("Location not available.","ތަން ނުލިބޭ.");return}
   $("#status").textContent=L("Finding your location…","ތިބާގެ ތަން ހޯދަމުން…");
   navigator.geolocation.getCurrentPosition(p=>{
     const {latitude:lat,longitude:lon}=p.coords;
     let best="",bd=1e9;
-    for(const q of MV_PLACES){if(/ Atoll$/.test(q.n))continue;
-      const d=Math.hypot(q.lat-lat,q.lon-lon);if(d<bd){bd=d;best=q.n}}
+    for(const q of MV_PLACES){if(q.atoll==="Atoll")continue;
+      const d=Math.hypot(q.lat-lat,q.lon-lon);if(d<bd){bd=d;best=q.n+" · "+q.atoll}}
     place={lat,lon,name:bd<0.25?best:L("My location","އަހަރެންގެ ތަން")};
     localStorage.setItem("df-place",JSON.stringify(place));
     DATA=null;load();

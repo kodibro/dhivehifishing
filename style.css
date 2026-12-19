@@ -51,8 +51,12 @@ main{max-width:1000px;margin:0 auto;padding:14px 14px 40px}
 #q::placeholder{color:var(--muted)}
 #btnLoc{padding:12px 22px;border-radius:999px;border:none;background:var(--cta);color:#14213d;
   font-weight:700;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#results{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
-#results button{border-radius:999px;padding:9px 16px;font-size:16px}
+#btnClear{width:52px;height:52px;flex:0 0 auto;border-radius:50%;font-size:20px;padding:0}
+#results{flex-basis:100%;display:flex;flex-direction:column;gap:8px}
+#results .hit{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:58px;padding:12px 18px;border-radius:14px;text-align:start}
+#results .hit-n{font-size:20px;line-height:1.6}
+#results .hit-a{color:var(--muted);font-size:16px;white-space:nowrap}
 #status{flex-basis:100%;color:var(--muted);font-size:16px;line-height:1.8}
 #alertStrip{border-radius:18px;padding:16px 20px;margin-bottom:16px;font-size:19px;
   font-weight:700;line-height:1.7;background:rgba(22,101,52,.55);color:var(--ink);
