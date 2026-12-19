@@ -116,6 +116,12 @@ const SPECIES=[
   timeEn:"Calm sea, slack current",timeDv:"ކަނޑު މަޑު، އޮއިވަރު މަޑު ވަގުތު"}
 ];
 
+let vessel="dhoni";try{const v=localStorage.getItem("df-vessel");
+  if(v==="slow"||v==="dhoni"||v==="speed")vessel=v;}catch(e){}
+document.querySelectorAll("#vesselPick button").forEach(b=>{
+  b.onclick=()=>{vessel=b.dataset.vessel;
+    try{localStorage.setItem("df-vessel",vessel);}catch(e){}render();};
+});
 function render(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="dv"?"rtl":"ltr";
   document.title=L("Dhivehi Fishing","ދިވެހި މަސްވެރިކަން");
@@ -131,6 +137,13 @@ function render(){
   $("#fishHint").textContent=L("Tap a fish — method, lure, where and best time. No live bait or bird feed — scores are a guide only.",
     "މަހަކަށް ޖަހާ — މެތަޑު، މަސްބުޅި، ތަން އަދި އެންމެ ރަނގަޅު ވަގުތު ދައްކާނެ.");
   $("#methodHead").textContent=L("🎣 Methods","🎣 މެތަޑުތައް");
+  $("#vesselHead").textContent=L("🚤 Choose your vessel first","🚤 ބޯޓު ހޮވާ");
+  const VN={slow:L("Slow boat","މަޑު ބޯޓު"),dhoni:L("Fishing dhoni","މަސްވެރި ދޯނި"),speed:L("Speedboat","ސްޕީޑްބޯޓު")};
+  document.querySelectorAll("#vesselPick button").forEach(b=>{
+    b.querySelector(".v-name").textContent=VN[b.dataset.vessel];
+    const on=b.dataset.vessel===vessel;
+    b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
   $("#chartBtn").textContent=L("🗺 Fishing chart · FADs & harbours ↗","🗺 މަސްވެރިންގެ ޗާޓް · ކަނޑުފަތި އަދި ބަނދަރުތައް ↗");
   $("#daysHead").textContent=L("📅 Next 7 days","📅 ކުރިޔަށް އޮތް 7 ދުވަސް");
   $("#safetyHead").textContent=L("⚠️ Safety","⚠️ ރައްކާތެރިކަން");

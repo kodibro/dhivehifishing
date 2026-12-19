@@ -98,6 +98,16 @@ main{max-width:1000px;margin:0 auto;padding:14px 14px 40px}
 .fish.sel{border-color:var(--sel);box-shadow:0 0 0 3px rgba(255,213,79,.5)}
 #fishDetail{margin-top:16px;border:1px solid var(--gold);border-radius:14px;padding:18px;background:var(--card2)}
 #fishDetail h3{margin:0 0 10px;font-size:23px;line-height:1.6;font-weight:400}
+.vessel-card{margin-bottom:14px}
+.vessel-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vessel-pick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;
+  border-radius:16px;border:2px solid var(--line);background:var(--card2);color:var(--ink);
+  font:inherit;font-size:16px;line-height:1.5;cursor:pointer;min-height:96px}
+.vessel-pick .v-ico{font-size:30px;line-height:1.2}
+.vessel-pick bdi{color:var(--muted);font-size:15px}
+.vessel-pick button.sel{border-color:var(--sel);background:rgba(255,213,79,.18);
+  box-shadow:0 0 0 3px rgba(255,213,79,.45)}
+.vessel-pick button.sel bdi{color:var(--sel);font-weight:700}
 .chart-btn{display:block;text-align:center;background:var(--cta);color:#14213d;font-weight:800;
   font-size:clamp(21px,4.5vw,28px);line-height:1.7;text-decoration:none;border-radius:999px;
   padding:18px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}

@@ -158,6 +158,17 @@ footer{max-width:1000px;margin:0 auto;color:var(--muted);border-top:1px solid va
 .hud .row{display:flex;gap:16px;font-size:15px}
 .hud b{font-size:22px;color:#fff}
 .hud .stop{margin-top:8px;background:#ff5252;color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.vessel-bar{max-width:1000px;margin:14px auto 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.vessel-bar h2{margin:0 0 10px;font-size:20px;font-weight:400;line-height:1.6}
+.vessel-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vessel-pick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:16px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:16px;line-height:1.5;cursor:pointer;min-height:92px}
+.vessel-pick .v-ico{font-size:28px;line-height:1.2}
+.vessel-pick bdi{color:var(--muted);font-size:15px}
+.vessel-pick button.sel{border-color:var(--sel);background:rgba(255,213,79,.18);box-shadow:0 0 0 3px rgba(255,213,79,.45)}
+.vessel-pick button.sel bdi{color:var(--sel);font-weight:700}
+@media(max-width:560px){.vessel-bar{margin:12px 10px 0;padding:12px}}
+.travel .vessel-line{font-size:17px;color:#14213d}
+.travel .vessel-line bdi{font-weight:700}
 .go-btn{background:#f2b705;color:#14213d;border:0;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;margin-top:6px}
 </style>
 </head>
@@ -173,6 +184,15 @@ footer{max-width:1000px;margin:0 auto;color:var(--muted);border-top:1px solid va
   
 </header>
 <div class="warn" id="warn">⚠️ މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ. ތަން ބައެއް ހަމަ ތަނެއް ނޫން — ދަތުރުގެ ކުރިން މިހާރުގެ FAD ލިސްޓާއި ރަސްމީ ޗާޓު ބައްލަވާ.</div>
+
+<section class="vessel-bar">
+  <h2 id="vesselHead">🚤 ބޯޓު ހޮވާ</h2>
+  <div class="vessel-pick" id="vesselPick" role="group" aria-label="Vessel">
+    <button type="button" data-vessel="slow"><span class="v-ico">🐢</span><span class="v-name"></span><bdi dir="ltr">5 kn</bdi></button>
+    <button type="button" data-vessel="dhoni"><span class="v-ico">⛵</span><span class="v-name"></span><bdi dir="ltr">8 kn</bdi></button>
+    <button type="button" data-vessel="speed"><span class="v-ico">🚤</span><span class="v-name"></span><bdi dir="ltr">25 kn</bdi></button>
+  </div>
+</section>
 
 <div class="layout">
 <aside>
@@ -245,7 +265,7 @@ en:{dir:"ltr",docTitle:"Dhivehi Fishing — Chart",
  metaDesc:"Maldives fishing spots, sports-fishing buoys and tuna FAD buoys. Not for navigation.",
  title:"🗺 Fishing Map",sub:"Maldives — fishing spots, sports-fishing buoys, tuna FAD buoys",
  warn:"⚠️ NOT FOR NAVIGATION. Some positions are approximate — check the current FAD list and official charts.",
- back:"← Dhivehi Fishing",fishLink:"🎣 Fishing",startHead:"⚓ Start harbour",
+ back:"← Dhivehi Fishing",fishLink:"🎣 Fishing",startHead:"⚓ Start harbour",vesselHead:"🚤 Choose your vessel first",
  searchPh:"🔎 Search island / harbour…",searchAria:"Search harbour",startAria:"Start harbour",
  startNoteSel:"Start harbour: {name} — now click any spot/buoy for hours from here (any distance).",
  layersHead:"Layers",tuna:"Tuna FAD buoys",sport:"Sports-fishing buoys",
@@ -285,7 +305,7 @@ dv:{dir:"rtl",docTitle:"ދިވެހި މަސްވެރިކަން — މަސްވެރ
  metaDesc:"ދިވެހިރާއްޖޭގެ މަސްވެރިކަމުގެ ތަންތަން، ވަދު ކަނޑުފަތި އަދި ކަނޑު މަސް ކަނޑުފަތި (FAD). މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ.",
  title:"🗺 މަސްވެރިންގެ ޗާޓް",sub:"ދިވެހިރާއްޖެ — މަސްވެރިކަމުގެ ތަންތަން، ވަދު ކަނޑުފަތި، ކަނޑު މަސް ކަނޑުފަތި",
  warn:"⚠️ މި ޗާޓުން މަގު ބަލައިގެން ދަތުރު ނުކުރޭ. ތަން ބައެއް ހަމަ ތަނެއް ނޫން — ދަތުރުގެ ކުރިން މިހާރުގެ FAD ލިސްޓާއި ރަސްމީ ޗާޓު ބައްލަވާ.",
- back:"← ދިވެހި މަސްވެރިކަން",fishLink:"🎣 މަސްވެރިކަން",startHead:"⚓ ދަތުރު ފަށާ ބަނދަރު",
+ back:"← ދިވެހި މަސްވެރިކަން",fishLink:"🎣 މަސްވެރިކަން",startHead:"⚓ ދަތުރު ފަށާ ބަނދަރު",vesselHead:"🚤 ބޯޓު ހޮވާ",
  searchPh:"🔎 ރަށް / ބަނދަރު ހޯދާ…",searchAria:"ބަނދަރު ހޯދާ",startAria:"ދަތުރު ފަށާ ބަނދަރު",
  startNoteSel:"ދަތުރު ފަށާ ބަނދަރު: {name} — ދެން ކޮންމެ ތަނަކަށް / ކަނޑުފަތިއަކަށް ފިއްތާލާ. މި ބަނދަރުން އެތަނަށް ދާން ނަގާނެ ގަޑި ދައްކާނެ، ދުރުމިން ކިހާ ވިޔަސް.",
  layersHead:"ދައްކާ އެއްޗެތި",tuna:"ކަނޑު މަސް ކަނޑުފަތި · FAD",sport:"ވަދު ކަނޑުފަތި · FAD",
@@ -571,27 +591,45 @@ function distNm(lat1,lon1,lat2,lon2){
   return 2*R*Math.asin(Math.sqrt(a));
 }
 function speedKn(id,def){const v=parseFloat(document.getElementById(id).value);return (isFinite(v)&&v>=1&&v<=60)?v:def;}
-function fmtHours(h){
-  if(h<1)return "~"+Math.max(1,Math.round(h*60))+" "+T().minWord;
-  const H=Math.floor(h),M=Math.round((h-H)*60);
-  return "~"+H+" "+T().hourWord+(M?" "+M+" "+T().minWord:"");
+function fmtDur(h){ /* clear everywhere: 42m / 2h / 2h 12m, never 60m */
+  const m=Math.max(1,Math.round(h*60)),H=Math.floor(m/60),M=m%60;
+  return H===0?M+"m":(M===0?H+"h":H+"h "+M+"m");
 }
+function fmtHours(h){return "~"+fmtDur(h);}
+/* Vessel chosen first (home + chart picker), remembered on device.
+   Popup shows ONLY this vessel — one clear line, no scramble. */
+let vessel="dhoni";try{const v=localStorage.getItem("df-vessel");
+  if(v==="slow"||v==="dhoni"||v==="speed")vessel=v;}catch(e){}
+const VESSELS={slow:{ico:"🐢",input:"spSlow",def:5,word:()=>T().spSlowLbl.replace(" · kn","")},
+  dhoni:{ico:"⛵",input:"spDhoni",def:8,word:()=>T().spDhoniLbl.replace(" · kn","")},
+  speed:{ico:"🚤",input:"spSpeed",def:25,word:()=>T().spSpeedLbl.replace(" · kn","")}};
+function paintVesselPick(){
+  document.querySelectorAll("#vesselPick button").forEach(b=>{
+    b.querySelector(".v-name").textContent=VESSELS[b.dataset.vessel].word();
+    const on=b.dataset.vessel===vessel;
+    b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+document.querySelectorAll("#vesselPick button").forEach(b=>{
+  b.onclick=()=>{vessel=b.dataset.vessel;
+    try{localStorage.setItem("df-vessel",vessel);}catch(e){}
+    paintVesselPick();map.closePopup();};
+});
 let startIdx=Math.max(0,HARBOURS.findIndex(h=>h[0]==="Hulhumalé")); /* Hulhumalé default */
 try{const v=localStorage.getItem("df-start-harbour");
   const i=HARBOURS.findIndex(h=>h[0]+"|"+h[1]===v);if(i>=0)startIdx=i;}catch(e){}
-function harbourRow(h,slow,dhoni,speed,cls){
-  return '<div class="row '+cls+'"><b>'+h.name+'</b><br><span class="coord">'
-    +h.nm.toFixed(1)+' nm ('+(h.nm*1.852).toFixed(1)+' km)</span><br><span class="times">'
-    +'🐢 '+T().slowWord+' '+slow+' kn: '+fmtHours(h.nm/slow)
-    +' · ⛵ '+T().dhoniWord+' '+dhoni+' kn: '+fmtHours(h.nm/dhoni)
-    +' · 🚤 '+T().speedboatWord+' '+speed+' kn: '+fmtHours(h.nm/speed)+'</span></div>';
+function harbourRow(h,cls){
+  const v=VESSELS[vessel],kn=speedKn(v.input,v.def);
+  return '<div class="row '+cls+'"><b>'+h.name+'</b><br>'
+    +'<bdi dir="ltr">'+h.nm.toFixed(1)+' nm ('+(h.nm*1.852).toFixed(1)+' km)</bdi><br>'
+    +'<span class="vessel-line">'+v.ico+' '+v.word()+' <bdi dir="ltr">'
+    +kn+' kn → '+fmtHours(h.nm/kn)+'</bdi></span></div>';
 }
 function travelHtml(lat,lon){
-  const slow=speedKn("spSlow",5),dhoni=speedKn("spDhoni",8),speed=speedKn("spSpeed",25);
   const allH=HARBOURS.map((h,i)=>({i,name:harbourDisp(h[0])+" · "+h[1],nm:distNm(lat,lon,h[2],h[3])}));
   const sel=allH[startIdx];
   return '<div class="travel"><b>'+T().fromStart+'</b>'
-    +harbourRow(sel,slow,dhoni,speed,"sel")+'</div>';
+    +harbourRow(sel,"sel")+'</div>';
 }
 function setStartHarbour(i,announce){
   if(!(i>=0&&i<HARBOURS.length))return;
@@ -702,6 +740,8 @@ function setLang(l){
     foot:t.foot,chartTitle:t.chartTitle,chartSub:t.chartSub,chartWarn:t.chartWarn};
   for(const id in byId){const el=document.getElementById(id);if(el)el.textContent=byId[id];}
   document.getElementById("srcBody").innerHTML=t.srcHtml;
+  document.getElementById("vesselHead").textContent=t.vesselHead;
+  paintVesselPick();
   document.querySelectorAll("[data-t]").forEach(el=>{if(t[el.dataset.t])el.textContent=t[el.dataset.t];});
   const hf=document.getElementById("harbourFilter");
   hf.placeholder=t.searchPh;hf.setAttribute("aria-label",t.searchAria);
@@ -737,8 +777,7 @@ setLang(LANG);
  const bearing=(a,b)=>{const r=Math.PI/180,dLon=(b[1]-a[1])*r;
   const y=Math.sin(dLon)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos(dLon);
   return (Math.atan2(y,x)/r+360)%360};
- const fmtEta=h=>{if(!isFinite(h)||h<=0)return"—";const m=Math.round(h*60);
-  return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
+ const fmtEta=h=>(!isFinite(h)||h<=0)?"—":fmtDur(h);
  function render(pos){
   if(!dest)return;hud.style.display="block";
   let body='<div class="dest">➤ '+dest.name+'</div>';
@@ -747,7 +786,7 @@ setLang(LANG);
    const brg=bearing(pos,[dest.lat,dest.lon]);
    body+='<div class="row"><span>'+Lbl().speed+'<br><b>'+speedKmh.toFixed(1)+'</b> km/h</span>'
     +'<span>'+Lbl().left+'<br><b>'+(dKm<1?Math.round(dKm*1000)+" m":dKm.toFixed(1)+" km")+'</b></span></div>'
-    +'<div class="row"><span>'+Lbl().eta+'<br><b>'+(speedKmh>0.5?fmtEta(dKm/speedKmh):"—")+'</b></span>'
+    +'<div class="row"><span>'+Lbl().eta+'<br><b><bdi dir="ltr">'+(speedKmh>0.5?fmtEta(dKm/speedKmh):"—")+'</bdi></b></span>'
     +'<span><span style="display:inline-block;font-size:24px;transform:rotate('+Math.round(brg)+'deg)">⬆</span> '+Math.round(brg)+'°</span></div>';}
   body+='<button class="stop" type="button">'+Lbl().stop+'</button>';
   hud.innerHTML=body;

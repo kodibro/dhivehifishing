@@ -6,7 +6,7 @@
 <title>ދިވެހި މަސްވެރިކަން</title>
 <meta name="description" content="Dhivehi Fishing — sea conditions, best fishing time, fish guide and FAD chart for the Maldives.">
 <link rel="preload" href="MV_Faseyha.otf" as="font" type="font/otf" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
@@ -46,6 +46,15 @@
 
   <section class="card"><h2 id="methodHead"></h2><div id="methodBody"></div></section>
 
+  <section class="card vessel-card">
+    <h2 id="vesselHead"></h2>
+    <div class="vessel-pick" id="vesselPick" role="group" aria-label="Vessel">
+    <button type="button" data-vessel="slow"><span class="v-ico">🐢</span><span class="v-name"></span><bdi dir="ltr">5 kn</bdi></button>
+    <button type="button" data-vessel="dhoni"><span class="v-ico">⛵</span><span class="v-name"></span><bdi dir="ltr">8 kn</bdi></button>
+    <button type="button" data-vessel="speed"><span class="v-ico">🚤</span><span class="v-name"></span><bdi dir="ltr">25 kn</bdi></button>
+  </div>
+  </section>
+
   <a class="chart-btn" href="chart.html" id="chartBtn"></a>
 
   <section class="card"><h2 id="daysHead"></h2><div id="daysBody"></div></section>
@@ -55,6 +64,6 @@
   <footer id="foot"></footer>
 </main>
 <script src="places.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
