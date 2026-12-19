@@ -152,6 +152,13 @@ footer{max-width:1000px;margin:0 auto;color:var(--muted);border-top:1px solid va
 .fs-btn{width:52px;height:52px;border-radius:50%!important;background:rgba(13,33,56,.9)!important;color:#ffd54f!important;font-size:24px;border:2px solid rgba(255,255,255,.5)!important;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer}
 #map:fullscreen,#map:-webkit-full-screen{width:100%!important;height:100%!important;border-radius:0!important}
 #map.map-fs{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;z-index:3000!important;border-radius:0!important}
+
+.hud{position:absolute;top:12px;left:12px;z-index:1300;background:rgba(13,33,56,.92);color:#eaf6f5;border:1px solid rgba(255,213,79,.55);border-radius:16px;padding:12px 16px;display:none;min-width:190px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.hud .dest{color:#ffd54f;font-weight:700;font-size:16px;margin-bottom:4px}
+.hud .row{display:flex;gap:16px;font-size:15px}
+.hud b{font-size:22px;color:#fff}
+.hud .stop{margin-top:8px;background:#ff5252;color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.go-btn{background:#f2b705;color:#14213d;border:0;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;margin-top:6px}
 </style>
 </head>
 <body>
@@ -718,6 +725,55 @@ function setLang(l){
 document.getElementById("btnDV").onclick=()=>setLang("dv");
 document.getElementById("btnEN").onclick=()=>setLang("en");
 setLang(LANG);
+
+/* Navigation HUD (kodi 19 Dec 2026): tap any FAD/harbour popup -> Go.
+   Top-corner box: GPS speed, distance left, ETA from live speed,
+   bearing arrow. Works fullscreen. Straight-line, not for navigation. */
+(function(){
+ const el=document.getElementById("map");
+ const hud=document.createElement("div");hud.className="hud";el.appendChild(hud);
+ let dest=null,watch=null,last=null,speedKmh=0;
+ const Lbl=()=>LANG==="dv"?{go:"▶ ދާ",stop:"ހުއްޓާ",speed:"އަވަސްމިން",left:"ބާކީ",eta:"އަންނާނެ ގަޑި",wait:"GPS ބަލަމުން…"}:{go:"▶ Go",stop:"Stop",speed:"Speed",left:"Left",eta:"ETA",wait:"Waiting GPS…"};
+ const bearing=(a,b)=>{const r=Math.PI/180,dLon=(b[1]-a[1])*r;
+  const y=Math.sin(dLon)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos(dLon);
+  return (Math.atan2(y,x)/r+360)%360};
+ const fmtEta=h=>{if(!isFinite(h)||h<=0)return"—";const m=Math.round(h*60);
+  return m<60?m+" min":Math.floor(m/60)+"h "+(m%60)+"m"};
+ function render(pos){
+  if(!dest)return;hud.style.display="block";
+  let body='<div class="dest">➤ '+dest.name+'</div>';
+  if(!pos){body+='<div>'+Lbl().wait+'</div>'}
+  else{const dKm=map.distance(pos,[dest.lat,dest.lon])/1000;
+   const brg=bearing(pos,[dest.lat,dest.lon]);
+   body+='<div class="row"><span>'+Lbl().speed+'<br><b>'+speedKmh.toFixed(1)+'</b> km/h</span>'
+    +'<span>'+Lbl().left+'<br><b>'+(dKm<1?Math.round(dKm*1000)+" m":dKm.toFixed(1)+" km")+'</b></span></div>'
+    +'<div class="row"><span>'+Lbl().eta+'<br><b>'+(speedKmh>0.5?fmtEta(dKm/speedKmh):"—")+'</b></span>'
+    +'<span><span style="display:inline-block;font-size:24px;transform:rotate('+Math.round(brg)+'deg)">⬆</span> '+Math.round(brg)+'°</span></div>';}
+  body+='<button class="stop" type="button">'+Lbl().stop+'</button>';
+  hud.innerHTML=body;
+  hud.querySelector(".stop").onclick=()=>{dest=null;hud.style.display="none";
+   if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}};
+ }
+ function startGo(name,lat,lon){
+  dest={name,lat,lon};last=null;speedKmh=0;render(null);map.closePopup();
+  if(watch!==null)return;
+  watch=navigator.geolocation.watchPosition(p=>{
+   const pos=[p.coords.latitude,p.coords.longitude],now=p.timestamp||Date.now();
+   if(p.coords.speed!=null&&isFinite(p.coords.speed))speedKmh=p.coords.speed*3.6;
+   else if(last){const dt=(now-last.t)/1000;if(dt>1)speedKmh=map.distance(last.pos,pos)/dt*3.6}
+   last={pos,t:now};render(pos);
+   if(window.__preloadAround)window.__preloadAround(pos[0],pos[1]);
+  },()=>render(null),{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ }
+ map.on("popupopen",e=>{
+  const ll=e.popup.getLatLng();if(!ll)return;
+  const node=e.popup.getElement();if(!node||node.querySelector(".go-btn"))return;
+  const title=(node.querySelector("b,strong")||{}).textContent||"Destination";
+  const b=document.createElement("button");b.className="go-btn";b.type="button";b.textContent=Lbl().go;
+  b.onclick=()=>startGo(title.trim(),ll.lat,ll.lng);
+  (node.querySelector(".leaflet-popup-content")||node).appendChild(b);
+ });
+})();
 
 /* Fullscreen map + preload tiles around GPS (kodi 19 Dec 2026).
    Preload: on first GPS fix (and after moving >10km) quietly fetch Esri
