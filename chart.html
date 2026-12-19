@@ -143,6 +143,11 @@ aside label{border-bottom:1px solid var(--line)}
 .setstart{background:var(--cta);color:#14213d;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 footer{max-width:1000px;margin:0 auto;color:var(--muted);border-top:1px solid var(--line)}
 @media(max-width:560px){header{margin:10px 10px 0}.warn{margin:12px 10px 0}aside{padding:18px 16px;border-radius:18px}.layout{padding:0 10px}}
+
+.gps-btn{width:52px;height:52px;border-radius:50%!important;background:#f2b705!important;color:#14213d!important;font-size:24px;border:2px solid #fff!important;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer}
+.gps-btn.on{background:#38bdf8!important;color:#fff!important}
+.gps-dot{width:18px;height:18px;border-radius:50%;background:#1d9bf0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(29,155,240,.35),0 2px 8px rgba(0,0,0,.5)}
+.gps-msg{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:1200;background:rgba(13,33,56,.94);color:#eaf6f5;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 18px;font-size:15px;display:none;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
@@ -709,6 +714,36 @@ function setLang(l){
 document.getElementById("btnDV").onclick=()=>setLang("dv");
 document.getElementById("btnEN").onclick=()=>setLang("en");
 setLang(LANG);
+
+/* GPS user location (kodi 19 Dec 2026): tap only, blue dot + accuracy
+   circle, follow while on, tap again to stop. Never tracked/sent. */
+(function(){
+ const Lbl=()=>LANG==="dv"?{me:"ތިބާ ހުރީ މިތާ",acc:"އެކިއުރެސީ",denied:"ލޮކޭޝަން ހުއްދަ ނުލިބުނު",unavail:"ލޮކޭޝަން ނުލިބުނު",finding:"ލޮކޭޝަން ހޯދަމުން…"}:{me:"You are here",acc:"Accuracy",denied:"Location permission denied",unavail:"Location unavailable",finding:"Finding location…"};
+ let watch=null,marker=null,circle=null,first=true;
+ const msg=document.createElement("div");msg.className="gps-msg";document.getElementById("map").appendChild(msg);
+ const show=t=>{msg.textContent=t;msg.style.display="block";setTimeout(()=>msg.style.display="none",3500)};
+ const Ctl=L.Control.extend({options:{position:"bottomright"},onAdd(){
+  const b=L.DomUtil.create("button","gps-btn");b.type="button";b.textContent="📍";
+  b.title="My location";b.setAttribute("aria-label","My location");
+  L.DomEvent.disableClickPropagation(b);
+  b.onclick=()=>{
+   if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;b.classList.remove("on");return}
+   if(!navigator.geolocation){show(Lbl().unavail);return}
+   b.classList.add("on");first=true;show(Lbl().finding);
+   watch=navigator.geolocation.watchPosition(p=>{
+    const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy||0;
+    if(!marker){marker=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="gps-dot"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);
+     circle=L.circle(ll,{radius:acc,color:"#1d9bf0",weight:1,fillColor:"#1d9bf0",fillOpacity:.12}).addTo(map);}
+    else{marker.setLatLng(ll);circle.setLatLng(ll);circle.setRadius(acc)}
+    marker.bindPopup("<b>"+Lbl().me+"</b><br>"+Lbl().acc+": "+Math.round(acc)+" m");
+    if(first){map.setView(ll,Math.max(map.getZoom(),11));first=false}
+    else if(map.getBounds().contains(ll)===false)map.panTo(ll);
+   },e=>{show(e&&e.code===1?Lbl().denied:Lbl().unavail);b.classList.remove("on");watch=null},
+   {enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+  };
+  return b;}});
+ map.addControl(new Ctl());
+})();
 </script>
 </body>
 </html>
